@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e1217">
+<meta name="description" content="Інтерактивний вступний модуль студентських студій КІБіТ для студентів коледжу: як працюють HTTP та HTTPS, адреси, запити й відповіді, методи, коди стану.">
+<title>Основи HTTP та HTTPS · Студентські студії КІБіТ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171e27'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5M18 9l-4 14' fill='none' stroke='%2382aaff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+--bg:#0e1217;--bg-2:#11161d;--surface:#161c24;--surface-2:#1b232d;--surface-3:#222b37;
+--border:#2a3441;--border-strong:#3a4656;
+--text:#e6eaf0;--muted:#a7b1bf;--faint:#8b95a3;
+--accent:#82aaff;--accent-soft:rgba(130,170,255,.14);
+--teal:#7fd1c7;--ok:#9fd69b;--ok-soft:rgba(159,214,155,.12);--warn:#e6c07b;--warn-soft:rgba(230,192,123,.12);--err:#f0918b;--err-soft:rgba(240,145,139,.12);
+--violet:#c3a6ff;--orange:#f2a97a;--pink:#f19cc0;
+--radius:12px;--radius-sm:8px;
+--font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+--mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+--ease:cubic-bezier(.2,.7,.2,1)
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.65;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+::selection{background:rgba(130,170,255,.35)}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .6em;font-weight:650;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,4.6vw,3rem)}
+h2{font-size:clamp(1.5rem,3vw,1.95rem)}
+h3{font-size:1.2rem;margin-top:1.8em}
+h4{font-size:1rem}
+p{margin:0 0 1em}
+ul,ol{padding-left:1.3em;margin:0 0 1em}
+li{margin:.3em 0}
+code,kbd,pre{font-family:var(--mono);font-size:.88em}
+:not(pre)>code{background:var(--surface-3);border:1px solid var(--border);border-radius:6px;padding:.08em .38em;color:#dfe6f3;white-space:nowrap}
+strong{color:#f3f6fa;font-weight:620}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:var(--accent);color:#0b0f14;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip-link:focus{top:12px}
+.icon{width:1.1em;height:1.1em;flex:none;vertical-align:-.18em}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(14,18,23,.88);backdrop-filter:saturate(140%) blur(10px);-webkit-backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem;min-width:0}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;flex:none}
+.brand small{display:block;color:var(--muted);font-weight:500;font-size:.78rem}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-progress{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem;white-space:nowrap}
+.btn.menu-btn{display:none}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--accent);width:0;transition:width .15s linear}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font:inherit;font-size:.92rem;font-weight:560;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:var(--surface-3);border-color:#4a586b}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#0b1220}
+.btn-primary:hover{background:#9bbcff;border-color:#9bbcff}
+.btn-sm{min-height:34px;padding:5px 12px;font-size:.85rem;border-radius:8px}
+
+.hero{border-bottom:1px solid var(--border);background:radial-gradient(900px 380px at 80% -10%,rgba(130,170,255,.10),transparent 70%),var(--bg)}
+.hero-inner{max-width:1240px;margin:0 auto;padding:56px 20px 48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--teal);font-size:.82rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+.hero p.lead{font-size:1.12rem;color:#cfd6e0;max-width:60ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;padding:0;list-style:none}
+.meta-row li{margin:0;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:.88rem;color:var(--muted)}
+.path-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
+.path-card h2{font-size:1rem;color:var(--muted);font-weight:600;margin-bottom:14px}
+.path{list-style:none;margin:0;padding:0;counter-reset:p}
+.path li{counter-increment:p;display:flex;gap:12px;align-items:center;margin:0;padding:8px 0;position:relative}
+.path li::before{content:counter(p,decimal-leading-zero);font-family:var(--mono);font-size:.78rem;color:var(--accent);background:var(--accent-soft);border-radius:8px;width:34px;height:28px;display:grid;place-items:center;flex:none}
+.path li:not(:last-child)::after{content:"";position:absolute;left:16px;top:38px;height:14px;width:2px;background:var(--border)}
+.path a{color:var(--text);text-decoration:none}
+.path a:hover{color:var(--accent)}
+
+.layout{max-width:1240px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 92px);overflow:auto;padding:28px 0 24px}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin:0 0 12px 12px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:2px 0}
+.toc a{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:.92rem;line-height:1.35;border-left:2px solid transparent}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a[aria-current="true"]{background:var(--surface);color:var(--text);border-left-color:var(--accent)}
+.toc .num{font-family:var(--mono);font-size:.75rem;color:var(--faint);width:20px;flex:none}
+.toc .done-mark{margin-left:auto;color:var(--ok);opacity:0;transition:opacity .3s}
+.toc a.visited .done-mark{opacity:1}
+.toc-summary{margin:18px 12px 0;padding-top:16px;border-top:1px solid var(--border);font-size:.85rem;color:var(--muted)}
+.meter{height:6px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin-top:8px}
+.meter>span{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .4s var(--ease)}
+
+main{min-width:0;padding:8px 0 80px}
+.section{padding:56px 0 24px;border-bottom:1px solid var(--border)}
+.section:last-of-type{border-bottom:0}
+.section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.section-num{font-family:var(--mono);color:var(--accent);font-size:.95rem;background:var(--accent-soft);padding:2px 10px;border-radius:8px;flex:none}
+.section-intro{color:#cfd6e0;font-size:1.06rem;max-width:70ch}
+.prose{max-width:74ch}
+
+.callout{display:flex;gap:14px;padding:16px 18px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);margin:1.4em 0}
+.callout>.icon{width:22px;height:22px;margin-top:2px}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+.callout-title{font-weight:640;margin-bottom:4px;color:#f3f6fa}
+.callout.info{border-color:rgba(130,170,255,.35);background:linear-gradient(0deg,var(--accent-soft),var(--accent-soft)),var(--surface)}
+.callout.info>.icon{color:var(--accent)}
+.callout.warn{border-color:rgba(230,192,123,.35);background:linear-gradient(0deg,var(--warn-soft),var(--warn-soft)),var(--surface)}
+.callout.warn>.icon{color:var(--warn)}
+.callout.sec{border-color:rgba(127,209,199,.35);background:linear-gradient(0deg,rgba(127,209,199,.08),rgba(127,209,199,.08)),var(--surface)}
+.callout.sec>.icon{color:var(--teal)}
+
+.grid-2,.grid-3{margin:1.2em 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.card h3,.card h4{margin-top:0}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.card-kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600;margin-bottom:6px}
+
+.demo{background:var(--bg-2);border:1px solid var(--border);border-radius:16px;margin:1.8em 0;overflow:hidden}
+.demo-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface)}
+.demo-head h3{margin:0;font-size:1.02rem}
+.demo-tag{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--warn);border:1px solid rgba(230,192,123,.35);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.demo-body{padding:20px}
+.demo-foot{padding:12px 20px;border-top:1px solid var(--border);font-size:.86rem;color:var(--muted);background:var(--surface)}
+
+pre.code{margin:0;background:#0b0f14;border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;overflow:auto;line-height:1.6;font-size:.86rem;color:#d7dee9;tab-size:2}
+.code-label{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin:0 0 6px}
+.t-method{color:var(--violet);font-weight:700}
+.t-target{color:var(--teal)}
+.t-ver{color:var(--faint)}
+.t-code{color:var(--orange);font-weight:700}
+.t-reason{color:var(--orange)}
+.t-hname{color:var(--accent)}
+.t-punc{color:var(--faint)}
+.t-hval{color:#d7dee9}
+.t-key{color:#9cc8ff}
+.t-str{color:var(--ok)}
+.t-num{color:var(--orange)}
+.t-kw{color:var(--pink)}
+.t-muted{color:var(--faint);font-style:italic}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;border-radius:999px;padding:2px 10px;border:1px solid var(--border);white-space:nowrap}
+.badge.yes{color:var(--ok);border-color:rgba(159,214,155,.4);background:var(--ok-soft)}
+.badge.no{color:var(--err);border-color:rgba(240,145,139,.4);background:var(--err-soft)}
+.badge.maybe{color:var(--warn);border-color:rgba(230,192,123,.4);background:var(--warn-soft)}
+.badge .icon{width:.95em;height:.95em}
+
+.refs{margin:2em 0 0;padding:14px 18px;border:1px dashed var(--border-strong);border-radius:var(--radius);font-size:.9rem;background:transparent}
+.refs h3{display:flex;align-items:center;gap:8px;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 8px}
+.refs ul{margin:0;padding-left:1.1em}
+.refs li{margin:.2em 0;color:var(--muted)}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);margin:1.2em 0;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:650;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:.85rem;font-weight:600;font-family:var(--mono);min-height:36px;padding:5px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--muted);cursor:pointer;transition:all .15s}
+.seg button:hover{color:var(--text);border-color:#4a586b}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:rgba(130,170,255,.6)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label,.field .label{font-size:.82rem;color:var(--muted);font-weight:600}
+input[type="text"],input[type="url"],select,textarea{font:inherit;font-family:var(--mono);font-size:.9rem;color:var(--text);background:#0b0f14;border:1px solid var(--border-strong);border-radius:8px;padding:9px 12px;width:100%}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+textarea[disabled]{opacity:.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.cs-wrap svg{display:block;width:100%;height:auto}
+.cs-node rect.box{fill:var(--surface);stroke:var(--border-strong);stroke-width:1.5;transition:stroke .3s,fill .3s}
+.cs-node.is-active rect.box{stroke:var(--accent);fill:#18233a}
+.cs-node text{fill:var(--text);font-family:var(--font)}
+.cs-node text.sub{fill:var(--muted);font-size:12px}
+.cs-line{stroke:var(--border-strong);stroke-width:2;stroke-dasharray:6 6;fill:none;transition:stroke .3s}
+.cs-line.is-active{stroke:var(--teal);stroke-dasharray:none}
+#cs-packet{transition:transform .9s var(--ease),opacity .3s}
+#cs-packet rect{fill:var(--accent)}
+#cs-packet text{fill:#0b1220;font-family:var(--mono);font-size:12px;font-weight:700}
+.cs-screen-line{fill:var(--surface-3);transition:fill .4s}
+.cs-screen.is-filled .cs-screen-line{fill:var(--teal)}
+.steps-nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.step-dots{display:flex;gap:6px;margin-right:auto}
+.step-dots button{width:30px;height:30px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--muted);font:inherit;font-size:.8rem;font-family:var(--mono);cursor:pointer}
+.step-dots button[aria-current="step"]{background:var(--accent);color:#0b1220;border-color:var(--accent)}
+.step-caption{margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--border);min-height:96px}
+.step-caption h4{margin:0 0 4px}
+.step-caption p{margin:0;color:#cfd6e0}
+
+.stateless{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+
+.prot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.prot-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.prot-panel h4{margin:0;display:flex;align-items:center;gap:8px}
+.track{position:relative;height:64px;margin:4px 6px}
+.track-line{position:absolute;left:28px;right:28px;top:31px;height:2px;background:var(--border-strong)}
+.track-node{position:absolute;top:12px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--muted)}
+.track-node.client{left:0}
+.track-node.server{right:0}
+.track-node.mid{left:calc(50% - 20px);border-style:dashed}
+.track-node.mid.attacker{color:var(--err);border-color:rgba(240,145,139,.6)}
+.track-packet{position:absolute;top:24px;left:30px;width:22px;height:16px;border-radius:5px;opacity:0}
+.track-packet.plain{background:var(--warn)}
+.track-packet.enc{background:var(--teal)}
+.track-packet.go{animation:travel 1.6s var(--ease) forwards}
+@keyframes travel{0%{left:30px;opacity:1}100%{left:calc(100% - 52px);opacity:1}}
+.track-labels{display:flex;justify-content:space-between;font-size:.75rem;color:var(--faint);margin:-4px 0 0}
+.observer pre.code{max-height:220px;font-size:.8rem;white-space:pre-wrap;word-break:break-all}
+.result-line{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;font-size:.9rem;border:1px solid var(--border);background:var(--surface-2);min-height:46px}
+.result-line.bad{border-color:rgba(240,145,139,.45);background:var(--err-soft)}
+.result-line.good{border-color:rgba(159,214,155,.45);background:var(--ok-soft)}
+.result-line .icon{margin-top:3px}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:.92rem;color:var(--muted)}
+.switch input{width:18px;height:18px;accent-color:var(--err)}
+
+.cert{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.9rem;font-family:var(--mono)}
+.cert dt{color:var(--faint)}
+.cert dd{margin:0;color:var(--text);word-break:break-word}
+.checklist{list-style:none;padding:0;margin:0}
+.checklist li{display:flex;gap:10px;align-items:flex-start;margin:.55em 0}
+.checklist .icon{margin-top:4px}
+.checklist.yes .icon{color:var(--ok)}
+.checklist.no .icon{color:var(--err)}
+
+.url-display{font-family:var(--mono);font-size:clamp(.85rem,2.1vw,1.08rem);background:#0b0f14;border:1px solid var(--border);border-radius:10px;padding:18px 16px 12px;overflow-x:auto;display:flex;flex-wrap:nowrap;white-space:nowrap}
+.url-seg{display:inline-flex;flex-direction:column;align-items:stretch;border:0;background:none;padding:0;margin:0;font:inherit;cursor:pointer;color:inherit;text-align:left}
+.url-seg .txt{padding:3px 1px;border-bottom:3px solid currentColor;border-radius:2px;transition:background .15s}
+.url-seg .lbl{font-family:var(--font);font-size:.68rem;font-weight:650;text-transform:uppercase;letter-spacing:.06em;margin-top:6px;opacity:.85}
+.url-seg.sep{cursor:default;color:var(--faint)}
+.url-seg.sep .txt{border-bottom-color:transparent}
+.url-seg:not(.sep):hover .txt,.url-seg[aria-pressed="true"] .txt{background:rgba(255,255,255,.07)}
+.c-scheme{color:var(--violet)}
+.c-host{color:var(--accent)}
+.c-port{color:var(--warn)}
+.c-path{color:var(--teal)}
+.c-query{color:var(--orange)}
+.c-fragment{color:var(--pink)}
+.url-explain{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.url-comp-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.url-comp-list li{margin:0}
+.url-comp-list button{width:100%;display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;text-align:left;font:inherit;font-size:.9rem;background:var(--surface);border:1px solid var(--border);border-left-width:3px;border-radius:8px;padding:8px 12px;color:var(--text);cursor:pointer}
+.url-comp-list button[aria-pressed="true"]{background:var(--surface-2);border-color:var(--border-strong);border-left-color:currentColor}
+.url-comp-list .k{font-weight:650;font-size:.82rem}
+.url-comp-list .v{font-family:var(--mono);font-size:.84rem;color:#d7dee9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.url-comp-list .v.none{color:var(--faint);font-style:italic;font-family:var(--font)}
+.url-detail{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.url-detail h4{margin:0 0 6px}
+.url-detail p{margin:0 0 .6em;font-size:.95rem;color:#cfd6e0}
+.url-error{color:var(--err);font-size:.9rem;margin-top:8px;min-height:1.4em}
+
+.anatomy{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.anatomy pre.code{white-space:pre-wrap;word-break:break-word}
+.tok{font:inherit;color:inherit;background:transparent;border:0;border-radius:4px;padding:1px 2px;margin:0 -2px;cursor:pointer;text-align:left;line-height:inherit}
+.tok:hover{background:rgba(130,170,255,.12)}
+.tok[aria-pressed="true"]{background:rgba(130,170,255,.22);box-shadow:inset 0 -2px 0 var(--accent)}
+.tok-block{display:block;width:calc(100% + 4px)}
+.anatomy-info{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;position:sticky;top:90px}
+.anatomy-info h4{margin:0 0 6px;color:var(--accent)}
+.anatomy-info p{margin:0 0 .6em;font-size:.95rem;color:#cfd6e0}
+.anatomy-info p:last-child{margin-bottom:0}
+.msg-structure{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:1.2em 0}
+.msg-structure div{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.88rem}
+.msg-structure div:nth-child(2){border-top-color:var(--teal)}
+.msg-structure div:nth-child(3){border-top-color:var(--faint)}
+.msg-structure div:nth-child(4){border-top-color:var(--orange)}
+.msg-structure b{display:block;font-size:.92rem;margin-bottom:2px}
+.msg-structure span{color:var(--muted)}
+
+.method-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:1.2em 0}
+.method-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.method-card .mname{font-family:var(--mono);font-weight:700;font-size:1.05rem;color:var(--violet)}
+.method-card p{margin:0;font-size:.92rem;color:#cfd6e0}
+.method-card .props{display:flex;flex-wrap:wrap;gap:6px}
+.method-card code{white-space:normal!important;font-size:.8rem}
+
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim-out{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sim-summary{font-size:.92rem;padding:10px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--border)}
+.state-table td,.state-table th{padding:8px 12px;font-size:.86rem}
+.state-table tr.changed td{background:rgba(127,209,199,.10)}
+.state-table tr.changed td:first-child{box-shadow:inset 3px 0 0 var(--teal)}
+.st{font-family:var(--mono);font-size:.8rem;padding:1px 8px;border-radius:6px;background:var(--surface-3)}
+.st.done{color:var(--ok)}
+.st.open{color:var(--warn)}
+.history{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.history li{margin:0;font-family:var(--mono);font-size:.78rem;padding:3px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.code-chip{font-family:var(--mono);font-weight:700}
+.code-2{color:var(--ok)}
+.code-4{color:var(--warn)}
+.code-5{color:var(--err)}
+.code-1,.code-3{color:var(--accent)}
+
+.idem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.idem-ops{display:grid;gap:8px}
+.idem-ops button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.idem-ops button .m{font-family:var(--mono);font-size:.86rem;font-weight:700}
+.idem-ops button .d{font-size:.82rem;color:var(--muted)}
+.idem-ops button[aria-pressed="true"]{border-color:rgba(130,170,255,.7);background:#18233a}
+.timeline{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;align-items:center}
+.timeline .t{font-family:var(--mono);font-size:.82rem;padding:4px 9px;border-radius:7px;background:var(--surface);border:1px solid var(--border)}
+.verdict{padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:.92rem}
+.verdict.good{border-color:rgba(159,214,155,.45);background:var(--ok-soft)}
+.verdict.bad{border-color:rgba(240,145,139,.45);background:var(--err-soft)}
+
+.status-groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:1.2em 0}
+.sg{border-radius:10px;padding:14px;background:var(--surface);border:1px solid var(--border);border-top:4px solid}
+.sg b{font-family:var(--mono);font-size:1.15rem;display:block}
+.sg .n{font-weight:650;font-size:.9rem;display:block;margin:2px 0 6px}
+.sg p{font-size:.84rem;color:var(--muted);margin:0}
+.sg.g1{border-top-color:var(--accent)}.sg.g1 b{color:var(--accent)}
+.sg.g2{border-top-color:var(--ok)}.sg.g2 b{color:var(--ok)}
+.sg.g3{border-top-color:var(--violet)}.sg.g3 b{color:var(--violet)}
+.sg.g4{border-top-color:var(--warn)}.sg.g4 b{color:var(--warn)}
+.sg.g5{border-top-color:var(--err)}.sg.g5 b{color:var(--err)}
+.status-pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.status-pick button{font:inherit;font-family:var(--mono);font-weight:700;font-size:.9rem;min-height:38px;padding:5px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);cursor:pointer}
+.status-pick button[aria-pressed="true"]{background:#18233a;border-color:currentColor}
+.status-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.status-detail .desc{grid-column:1/-1}
+.status-detail h4{margin:0 0 4px}
+.status-detail pre.code{white-space:pre-wrap;word-break:break-word}
+
+.versions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:1.2em 0}
+.stack{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.layer{border-radius:8px;padding:8px 10px;font-size:.86rem;text-align:center;border:1px solid var(--border-strong);background:var(--surface-2)}
+.layer.http{border-color:rgba(130,170,255,.55);background:#18233a;color:#dbe6ff;font-weight:600}
+.layer.tls{border-color:rgba(127,209,199,.5);background:rgba(127,209,199,.08)}
+.layer.tr{border-color:rgba(230,192,123,.45);background:rgba(230,192,123,.07)}
+.layer.quic{border-color:rgba(127,209,199,.5);background:linear-gradient(90deg,rgba(127,209,199,.10),rgba(230,192,123,.08))}
+.versions ul{font-size:.9rem;color:#cfd6e0;padding-left:1.1em;margin:0}
+.semantic-bar{margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid rgba(130,170,255,.45);background:var(--accent-soft);text-align:center;font-weight:600;color:#dbe6ff}
+
+.quiz{background:var(--bg-2);border:1px solid var(--border);border-radius:16px;padding:22px}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.quiz-bar{height:6px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.quiz-bar span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s var(--ease)}
+.quiz fieldset{border:0;margin:0;padding:0;min-width:0}
+.quiz legend{display:block;width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:1.1rem;font-weight:620;margin-bottom:14px;padding:0;line-height:1.45}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;font-size:.97rem;line-height:1.5;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not([disabled]){border-color:#5a6a80;background:var(--surface-2)}
+.opt .letter{font-family:var(--mono);font-size:.82rem;font-weight:700;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--surface-3);flex:none;color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.correct{border-color:rgba(159,214,155,.7);background:var(--ok-soft)}
+.opt.correct .letter{background:var(--ok);color:#0b1220}
+.opt.wrong{border-color:rgba(240,145,139,.7);background:var(--err-soft)}
+.opt.wrong .letter{background:var(--err);color:#0b1220}
+.feedback{margin-top:14px;padding:14px 16px;border-radius:10px;font-size:.95rem;border:1px solid var(--border);background:var(--surface)}
+.feedback.good{border-color:rgba(159,214,155,.5)}
+.feedback.bad{border-color:rgba(240,145,139,.5)}
+.feedback strong{display:block;margin-bottom:4px}
+.quiz-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.score{font-size:2.6rem;font-weight:700;font-family:var(--mono);color:var(--accent);line-height:1.1}
+.review-list li{margin:.4em 0}
+
+.sources-list{display:grid;gap:18px}
+.sources-list h3{margin:0 0 6px;font-size:1rem;color:var(--muted)}
+.sources-list ul{margin:0}
+.sources-list li{color:var(--muted);font-size:.93rem}
+
+.site-footer{border-top:1px solid var(--border);padding:28px 20px 40px;color:var(--faint);font-size:.86rem}
+.site-footer div{max-width:1240px;margin:0 auto}
+
+.reveal{opacity:1;transform:none}
+.js .reveal{opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js .reveal.in{opacity:1;transform:none}
+
+@media (max-width:1080px){
+.layout{grid-template-columns:minmax(0,1fr);gap:0}
+.toc{position:fixed;top:57px;left:0;right:0;max-height:calc(100vh - 57px);background:var(--bg-2);border-bottom:1px solid var(--border);padding:16px 20px 20px;z-index:40;display:none}
+.toc.open{display:block}
+.btn.menu-btn{display:inline-flex}
+.hero-inner{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:40px}
+}
+@media (max-width:820px){
+.grid-2,.grid-3,.prot-grid,.sim,.idem,.anatomy,.url-explain,.status-detail,.versions,.stateless{grid-template-columns:minmax(0,1fr)}
+.status-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+.msg-structure{grid-template-columns:repeat(2,minmax(0,1fr))}
+.anatomy-info{position:static}
+.topbar-progress .lbl{display:none}
+body{font-size:16px}
+.section{padding-top:44px}
+}
+@media (max-width:520px){
+.status-groups{grid-template-columns:minmax(0,1fr)}
+.brand small{display:none}
+.demo-body{padding:16px}
+.demo-tag{margin-left:0}
+.url-comp-list button{grid-template-columns:76px 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.js .reveal{opacity:1;transform:none}
+}
+@media print{
+.topbar,.toc,.skip-link{display:none}
+.layout{display:block}
+.js .reveal{opacity:1;transform:none}
+}
+@media (forced-colors:active){
+.btn,.seg button,.opt,.tok,.url-seg .txt{border:1px solid ButtonText}
+}
+.analogy{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;margin:1.4em 0;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--violet)}
+.analogy p{margin:0;color:#d5dce6}
+.analogy-icon{width:24px;height:24px;flex:none;color:var(--violet);margin-top:2px}
+.keypoints{margin:2em 0 0;padding:16px 20px;border-radius:var(--radius);background:linear-gradient(0deg,var(--ok-soft),var(--ok-soft)),var(--surface);border:1px solid rgba(159,214,155,.35)}
+.keypoints h3{margin:0 0 8px;font-size:1rem;color:var(--ok)}
+.keypoints ul{margin:0}
+details.more{margin:1.4em 0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+details.more>summary{cursor:pointer;padding:12px 18px;font-weight:600;color:var(--accent);list-style-position:inside}
+details.more[open]>summary{border-bottom:1px solid var(--border)}
+details.more>*:not(summary){margin:14px 18px}
+details.glossary{margin-top:0}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;font-size:.95rem}
+.gloss dt{font-weight:650;color:var(--text)}
+.gloss dd{margin:0;color:#cfd6e0;min-width:0;overflow-wrap:anywhere}
+.gloss code{white-space:normal!important;overflow-wrap:anywhere}
+@media (max-width:520px){.gloss{grid-template-columns:1fr;gap:2px}.gloss dd{margin-bottom:8px}}
+.def{margin:1.4em 0;padding:14px 18px;border-radius:var(--radius);background:var(--surface);border:1px solid rgba(130,170,255,.35);border-left:3px solid var(--accent)}
+.def-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:650;margin:0 0 8px}
+.def-label a{text-transform:none;letter-spacing:0;font-weight:600}
+.def p{margin:0 0 .45em}
+.def p:last-child{margin-bottom:0}
+.def .def-orig{font-size:.86rem;color:var(--muted);font-style:italic;margin-bottom:.9em}
+.def .def-orig:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 017.6-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5zM4 20.5A2.5 2.5 0 006.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5M16 5.2a3.5 3.5 0 010 6.6M18 14.8c2 .7 3.2 2.5 3.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 19.5h20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13.5" width="16" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 7h.01M8 17h.01" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1 1M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0012 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 001.3 2.2h12.4a1.5 1.5 0 001.3-2.2L14 9V3M7 15h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs>
+</svg>
+
+<a class="skip-link" href="#content">Перейти до змісту модуля</a>
+
+<header class="topbar">
+<div class="topbar-inner">
+<a class="brand" href="#top">
+<span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M9 11l-4 5 4 5M23 11l4 5-4 5M18 9l-4 14" fill="none" stroke="#82aaff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span>Основи HTTP та HTTPS<small>Студентські студії КІБіТ · Web Development &amp; Cybersecurity</small></span>
+</a>
+<div class="topbar-progress">
+<span class="lbl" id="topProgressLabel">Прочитано 0%</span>
+<button class="btn btn-sm menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="toc"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>Зміст</button>
+</div>
+</div>
+<div class="read-progress" id="readProgress" aria-hidden="true"></div>
+</header>
+
+<div class="hero" id="top">
+<div class="hero-inner">
+<div>
+<div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Спільний модуль · Common</div>
+<h1>Основи HTTP та HTTPS</h1>
+<p class="lead">Щоразу, коли ви відкриваєте сайт, браузер «розмовляє» із сервером. Ця розмова відбувається за правилами, які називаються <strong>HTTP</strong>. У модулі ви дізнаєтеся, як вона влаштована і чому <strong>HTTPS</strong> — це важливо, але не все.</p>
+<p class="lead">Усі приклади — про навчальний сайт <strong>«Студентські завдання»</strong> (<code>tasks.example.com</code>): студенти переглядають, додають, змінюють і видаляють свої завдання.</p>
+<ul class="meta-row">
+<li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>30–45 хвилин</li>
+<li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Для Dev, Red і Blue Team</li>
+<li><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg>7 інтерактивних моделей</li>
+</ul>
+</div>
+<nav class="path-card" aria-labelledby="pathTitle">
+<h2 id="pathTitle">Маршрут модуля</h2>
+<ol class="path">
+<li><a href="#client-server">Клієнт і сервер</a></li>
+<li><a href="#http-https">HTTP та HTTPS</a></li>
+<li><a href="#url">З чого складається адреса (URL)</a></li>
+<li><a href="#messages">Запит і відповідь</a></li>
+<li><a href="#methods">HTTP-методи</a></li>
+<li><a href="#status">Коди стану</a></li>
+<li><a href="#versions">Версії HTTP</a></li>
+<li><a href="#quiz">Самоперевірка</a></li>
+</ol>
+</nav>
+</div>
+</div>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-labelledby="tocTitle">
+<h2 id="tocTitle">Зміст</h2>
+<ol>
+<li><a href="#client-server"><span class="num">01</span>Клієнт і сервер<svg class="icon done-mark" aria-hidden="true"><use href="#i-check"/></svg></a></li>
+<li><a href="#http-https"><span class="num">02</span>HTTP та HTTPS<svg class="icon done-mark" aria-hidden="true"><use href="#i-check"/></svg></a></li>
+<li><a href="#url"><span class="num">03</span>Структура URL<svg class="icon done-mark" aria-hidden="true"><use href="#i-check"/></svg></a></li>
+<li><a href="#messages"><span class="num">04</span>Запит і відповідь<svg class="icon done-mark" aria-hidden="true"><use href="#i-check"/></svg></a></li>
+<li><a href="#methods"><span class="num">05</span>HTTP-методи<svg class="icon done-mark" aria-hidden="true"><use href="#i-check"/></svg></a></li>
+<li><a href="#status"><span class="num">06</span>Коди стану<svg class="icon done-mark" aria-hidden="true"><use href="#i-check"/></svg></a></li>
+<li><a href="#versions"><span class="num">07</span>Версії HTTP<svg class="icon done-mark" aria-hidden="true"><use href="#i-check"/></svg></a></li>
+<li><a href="#quiz"><span class="num">08</span>Самоперевірка<svg class="icon done-mark" aria-hidden="true"><use href="#i-check"/></svg></a></li>
+<li><a href="#sources"><span class="num">09</span>Джерела<svg class="icon done-mark" aria-hidden="true"><use href="#i-check"/></svg></a></li>
+</ol>
+<div class="toc-summary">
+<span id="tocCount">Переглянуто розділів: 0 з 9</span>
+<div class="meter" aria-hidden="true"><span id="tocMeter"></span></div>
+</div>
+</nav>
+
+<main id="content" tabindex="-1">
+
+<div class="callout warn" style="margin-top:40px">
+<svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+<div>
+<p class="callout-title">Як працювати з модулем</p>
+<p>Читайте розділи по черзі, натискайте кнопки в інтерактивних моделях і в кінці пройдіть самоперевірку. Усі моделі — <strong>спрощені навчальні демонстрації</strong>: вони працюють лише у вашому браузері й нікуди не надсилають запитів. Адреси на зразок <code>example.com</code> і <code>192.0.2.10</code> спеціально зарезервовані для навчальних прикладів, а всі дані вигадані.</p>
+</div>
+</div>
+<noscript><div class="callout warn"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p>Щоб працювали інтерактивні моделі та самоперевірка, увімкніть JavaScript. Текст модуля доступний і без нього.</p></div></noscript>
+
+<details class="more glossary">
+<summary>Основні терміни: 10 слів, які знадобляться</summary>
+<dl class="gloss">
+<dt>Клієнт</dt><dd>Програма, яка надсилає запит: браузер, мобільний застосунок, утиліта curl.</dd>
+<dt>Сервер</dt><dd>Програма (і комп’ютер, на якому вона працює), яка отримує запити та надсилає відповіді.</dd>
+<dt>Протокол</dt><dd>Набір правил, за якими програми обмінюються даними.</dd>
+<dt>Ресурс</dt><dd>Те, до чого звертаються за адресою: сторінка, файл, завдання, список завдань.</dd>
+<dt>URL</dt><dd>Адреса ресурсу, наприклад <code>https://tasks.example.com/api/v1/tasks</code>.</dd>
+<dt>Запит (request)</dt><dd>Повідомлення від клієнта: «що я хочу зробити».</dd>
+<dt>Відповідь (response)</dt><dd>Повідомлення від сервера: «ось що вийшло».</dd>
+<dt>Заголовок (header)</dt><dd>Службовий рядок у повідомленні: «Назва: значення».</dd>
+<dt>Шифрування</dt><dd>Перетворення даних так, щоб їх могли прочитати лише ті, для кого вони призначені.</dd>
+<dt>API</dt><dd>Адреси та правила, через які одна програма працює з іншою (наприклад, застосунок — із сервером).</dd>
+</dl>
+</details>
+
+<section class="section" id="client-server" aria-labelledby="h-cs">
+<div class="section-head"><span class="section-num">01</span><h2 id="h-cs">Клієнт і сервер</h2></div>
+<p class="section-intro">У будь-якій вебвзаємодії є двоє: той, хто просить, і той, хто відповідає.</p>
+
+<div class="analogy reveal">
+<svg class="analogy-icon" aria-hidden="true"><use href="#i-bulb"/></svg>
+<p><strong>Аналогія: кафе.</strong> Ви (<em>клієнт</em>) робите замовлення (<em>запит</em>). Кухня (<em>сервер</em>) готує і повертає страву (<em>відповідь</em>). <strong>HTTP</strong> — це правила, як правильно оформити замовлення, щоб кухня вас зрозуміла.</p>
+</div>
+<div class="def">
+<p class="def-label">Офіційне визначення · <a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110, Abstract і §1.1</a></p>
+<p><strong>HTTP</strong> (Hypertext Transfer Protocol) — протокол прикладного рівня без збереження стану, що працює за схемою «запит — відповідь» і призначений для розподілених спільних гіпертекстових інформаційних систем. «Прикладного рівня» означає, що HTTP описує зміст обміну між програмами, а саму доставку даних мережею виконують транспортні протоколи (TCP або QUIC).</p>
+<p class="def-orig" lang="en">“The Hypertext Transfer Protocol (HTTP) is a stateless application-level protocol for distributed, collaborative, hypertext information systems.”</p>
+</div>
+
+<div class="grid-2 reveal">
+<div class="card">
+<div class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg> Client</div>
+<h3>Клієнт</h3>
+<p>Той, хто <strong>починає</strong> розмову: надсилає запит і чекає на відповідь. Наприклад, браузер Chrome чи застосунок на телефоні.</p>
+</div>
+<div class="card">
+<div class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg> Server</div>
+<h3>Сервер</h3>
+<p>Той, хто <strong>отримує</strong> запит, виконує його і надсилає відповідь. Наприклад, сервер сайту «Студентські завдання».</p>
+</div>
+</div>
+
+<div class="def">
+<p class="def-label">Офіційні визначення · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-3.3" rel="noopener">RFC 9110, §3.3</a></p>
+<p><strong>Клієнт</strong> — програма, яка встановлює зʼєднання із сервером, щоб надіслати один або кілька HTTP-запитів.</p>
+<p class="def-orig" lang="en">“An HTTP "client" is a program that establishes a connection to a server for the purpose of sending one or more HTTP requests.”</p>
+<p><strong>Сервер</strong> — програма, яка приймає зʼєднання, щоб обслуговувати HTTP-запити, надсилаючи HTTP-відповіді.</p>
+<p class="def-orig" lang="en">“An HTTP "server" is a program that accepts connections in order to service HTTP requests by sending HTTP responses.”</p>
+</div>
+<div class="prose">
+<p>Як правило, розмову починає клієнт: сервер відповідає на запити, а не надсилає дані з власної ініціативи.</p>
+<p><strong>HTTP</strong> (Hypertext Transfer Protocol) — це спільна «мова» клієнта й сервера. Завдяки їй будь-який браузер може працювати з будь-яким сайтом.</p>
+</div>
+
+<div class="demo reveal" id="csDemo">
+<div class="demo-head"><h3>Анімація: що відбувається, коли ви натискаєте Enter</h3><span class="demo-tag"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>спрощена модель</span></div>
+<div class="demo-body">
+<div class="cs-wrap">
+<svg viewBox="0 0 760 290" role="img" aria-labelledby="csSvgTitle csSvgDesc">
+<title id="csSvgTitle">Схема взаємодії браузера, DNS та сервера</title>
+<desc id="csSvgDesc">Браузер ліворуч, сервер tasks.example.com праворуч, DNS угорі. Між браузером і сервером передаються HTTP-запит і HTTP-відповідь.</desc>
+<path class="cs-line" id="cs-dns-line" d="M150 112 C 170 60, 230 42, 300 42"/>
+<path class="cs-line" id="cs-conn-line" d="M222 190 L 538 190"/>
+<g class="cs-node" id="cs-dns">
+<rect class="box" x="300" y="14" width="190" height="58" rx="10"/>
+<text x="395" y="38" text-anchor="middle" font-size="14" font-weight="600">DNS</text>
+<text class="sub" x="395" y="58" text-anchor="middle">імʼя → IP-адреса</text>
+</g>
+<g class="cs-node" id="cs-browser">
+<rect class="box" x="20" y="112" width="202" height="160" rx="12"/>
+<circle cx="38" cy="128" r="4" fill="#3a4656"/><circle cx="52" cy="128" r="4" fill="#3a4656"/><circle cx="66" cy="128" r="4" fill="#3a4656"/>
+<rect x="34" y="140" width="174" height="22" rx="6" fill="#0b0f14" stroke="#2a3441"/>
+<text x="44" y="155" font-size="11.5" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#a7b1bf">https://tasks.example.com</text>
+<g class="cs-screen" id="cs-screen">
+<rect class="cs-screen-line" x="34" y="176" width="140" height="10" rx="4"/>
+<rect class="cs-screen-line" x="34" y="194" width="170" height="10" rx="4"/>
+<rect class="cs-screen-line" x="34" y="212" width="120" height="10" rx="4"/>
+</g>
+<text x="121" y="254" text-anchor="middle" font-size="13" font-weight="600">Клієнт (браузер)</text>
+</g>
+<g class="cs-node" id="cs-server">
+<rect class="box" x="538" y="112" width="202" height="160" rx="12"/>
+<rect x="562" y="132" width="154" height="26" rx="6" fill="#222b37"/><circle cx="578" cy="145" r="3.5" fill="#7fd1c7"/>
+<rect x="562" y="166" width="154" height="26" rx="6" fill="#222b37"/><circle cx="578" cy="179" r="3.5" fill="#7fd1c7"/>
+<text x="639" y="222" text-anchor="middle" font-size="13" font-weight="600">Сервер</text>
+<text class="sub" x="639" y="240" text-anchor="middle">tasks.example.com</text>
+<text class="sub" x="639" y="257" text-anchor="middle">192.0.2.10</text>
+</g>
+<g id="cs-packet" style="opacity:0;transform:translate(300px,170px)">
+<rect x="-70" y="-15" width="140" height="30" rx="15"/>
+<text id="cs-packet-text" x="0" y="4" text-anchor="middle">GET /api/v1/tasks</text>
+</g>
+</svg>
+</div>
+<div class="step-caption" aria-live="polite" id="csCaption"></div>
+<div class="steps-nav">
+<div class="step-dots" id="csDots" role="group" aria-label="Кроки моделі"></div>
+<button class="btn btn-sm" type="button" id="csPrev">Назад</button>
+<button class="btn btn-sm btn-primary" type="button" id="csNext">Далі</button>
+<button class="btn btn-sm" type="button" id="csPlay">Відтворити все</button>
+</div>
+</div>
+<div class="demo-foot">Показано лише головні кроки. Реальний процес має більше деталей.</div>
+</div>
+
+<div class="def">
+<p class="def-label">Протоколи з анімації · офіційні джерела</p>
+<p><strong>DNS</strong> (Domain Name System) — система доменних імен. Її головна мета — єдиний простір імен для звертання до ресурсів; зокрема, за іменем можна дізнатися IP-адресу компʼютера. Джерело: <a href="https://www.rfc-editor.org/rfc/rfc1034.html" rel="noopener">RFC 1034, §2.2</a>.</p>
+<p class="def-orig" lang="en">“The primary goal is a consistent name space which will be used for referring to resources.”</p>
+<p><strong>TCP</strong> (Transmission Control Protocol) — протокол транспортного рівня, який надійно і в правильному порядку доставляє потік даних між програмами. Через TCP працюють HTTP/1.1 і HTTP/2. Джерело: <a href="https://www.rfc-editor.org/rfc/rfc9293.html" rel="noopener">RFC 9293</a>.</p>
+<p><strong>TLS</strong> — протокол захисту зʼєднання, його визначення наведено в розділі 2.</p>
+</div>
+<h3>Сервер «не памʼятає» попередніх запитів</h3>
+<div class="prose">
+<p>HTTP — протокол <strong>без збереження стану</strong> (англ. <em>stateless</em>). Кожен запит сервер розуміє окремо, ніби бачить вас уперше.</p>
+<div class="def">
+<p class="def-label">Офіційне визначення · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-3.3" rel="noopener">RFC 9110, §3.3</a></p>
+<p><strong>Stateless</strong> означає, що зміст кожного запиту можна зрозуміти окремо, а те, якими зʼєднаннями передано повідомлення, не впливає на їхнє тлумачення.</p>
+<p class="def-orig" lang="en">“HTTP is defined as a stateless protocol, meaning that each request message's semantics can be understood in isolation, and that the relationship between connections and messages on them has no impact on the interpretation of those messages.”</p>
+</div>
+<p>Як же тоді сайт «памʼятає», що ви увійшли в обліковий запис? Браузер <strong>у кожному запиті</strong> показує серверу свою «перепустку» — cookie або токен у заголовку <code>Authorization</code>.</p>
+</div>
+<div class="stateless reveal">
+<div><p class="code-label">Запит 1</p><pre class="code" data-http>GET /api/v1/tasks HTTP/1.1
+Host: tasks.example.com
+Authorization: Bearer demo-token-student-a</pre></div>
+<div><p class="code-label">Запит 2 — знову з «перепусткою»</p><pre class="code" data-http>GET /api/v1/tasks/42 HTTP/1.1
+Host: tasks.example.com
+Authorization: Bearer demo-token-student-a</pre></div>
+</div>
+<div class="callout sec">
+<svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+<div><p class="callout-title">Важливо для безпеки</p><p>Сервер має <strong>у кожному запиті</strong> перевіряти, хто його надіслав і чи має він на це право. Якщо розробник забуде таку перевірку, один студент зможе бачити чи змінювати завдання іншого. У рейтингу найкритичніших ризиків вебзастосунків <a href="https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/" rel="noopener">OWASP Top 10:2025</a> порушення контролю доступу (Broken Access Control) посідає перше місце.</p></div>
+</div>
+
+<details class="more">
+<summary>Для допитливих</summary>
+<ul>
+<li>Між клієнтом і сервером можуть бути <strong>посередники</strong>: проксі-сервери, CDN. Вони теж розуміють HTTP.</li>
+<li>Браузер може надіслати кілька запитів одним мережевим зʼєднанням. Але протокол від цього не починає «памʼятати» попередні запити.</li>
+<li>Специфікації HTTP/2 і HTTP/3 описують механізм server push: сервер може надіслати відповідь наперед, ще до запиту.</li>
+</ul>
+</details>
+
+<div class="keypoints"><h3>Головне</h3><ul>
+<li>Клієнт надсилає запит, сервер повертає відповідь. Розмову, як правило, починає клієнт.</li>
+<li>HTTP — правила цієї розмови.</li>
+<li>Сервер не памʼятає попередніх запитів, тому «перепустку» передають щоразу, а сервер щоразу її перевіряє.</li>
+</ul></div>
+
+<aside class="refs" aria-label="Першоджерела до розділу 1">
+<h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Першоджерела</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-3.3" rel="noopener">RFC 9110, §3.3 — Connections, Clients, and Servers (stateless)</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-3.7" rel="noopener">RFC 9110, §3.7 — Intermediaries</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview" rel="noopener">MDN — An overview of HTTP</a></li>
+<li><a href="https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/" rel="noopener">OWASP Top 10:2025 — A01 Broken Access Control</a></li>
+</ul>
+</aside>
+</section>
+
+<section class="section" id="http-https" aria-labelledby="h-hh">
+<div class="section-head"><span class="section-num">02</span><h2 id="h-hh">HTTP та HTTPS</h2></div>
+<p class="section-intro">HTTPS — це той самий HTTP, тільки повідомлення передаються в захищеному «конверті».</p>
+
+<div class="analogy reveal">
+<svg class="analogy-icon" aria-hidden="true"><use href="#i-bulb"/></svg>
+<p><strong>Аналогія: листівка і запечатаний лист.</strong> <strong>HTTP</strong> — як листівка: кожен, через чиї руки вона проходить, може її прочитати і навіть переписати. <strong>HTTPS</strong> — як лист у запечатаному конверті з печаткою: прочитати його не можна, непомітно підмінити теж, а отримувача перевірено.</p>
+</div>
+
+<div class="grid-2 reveal">
+<div class="card">
+<div class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg> http://</div>
+<h3>HTTP</h3>
+<p>Дані йдуть мережею <strong>відкритим текстом</strong>. Їх можуть прочитати або змінити, наприклад, у публічній Wi-Fi-мережі. Стандартний порт — <strong>80</strong>.</p>
+</div>
+<div class="card">
+<div class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> https://</div>
+<h3>HTTPS</h3>
+<p>HTTP, захищений технологією <strong>TLS</strong> (Transport Layer Security). Стандартний порт — <strong>443</strong>. Адреса таких сайтів починається з <code>https://</code>, хоча деякі браузери ховають цю частину в адресному рядку. Як браузер позначає HTTPS, залежить від браузера та його версії: кілька поширених браузерів уже прибрали значок замка з адресного рядка і натомість попереджають про незахищені сайти написом на зразок «Не захищено» (Not Secure).</p>
+</div>
+</div>
+
+<div class="def">
+<p class="def-label">Офіційні визначення · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.2" rel="noopener">RFC 9110, §4.2.2</a> · <a href="https://www.rfc-editor.org/rfc/rfc9846.html" rel="noopener">RFC 9846, Abstract</a></p>
+<p><strong>https</strong> — схема адрес (URI) для ресурсів сервера, який приймає TCP-зʼєднання на певному порту (типово 443) і здатен встановити зʼєднання TLS, захищене для HTTP-обміну.</p>
+<p>«Захищене» тут означає: сервер автентифіковано як такий, що діє від імені домену з адреси, а весь HTTP-обмін із ним має захист конфіденційності та цілісності, прийнятний і для клієнта, і для сервера.</p>
+<p class="def-orig" lang="en">“In this context, "secured" specifically means that the server has been authenticated as acting on behalf of the identified authority and all HTTP communication with that server has confidentiality and integrity protection that is acceptable to both client and server.”</p>
+<p><strong>TLS</strong> (Transport Layer Security) — протокол, який дозволяє клієнт-серверним застосункам обмінюватися даними через Інтернет так, щоб запобігти підслуховуванню, втручанню в дані та підробленню повідомлень.</p>
+<p class="def-orig" lang="en">“TLS allows client/server applications to communicate over the Internet in a way that is designed to prevent eavesdropping, tampering, and message forgery.”</p>
+</div>
+<h3>Три гарантії HTTPS</h3>
+<div class="grid-3 reveal">
+<div class="card"><div class="card-kicker">Конфіденційність</div><h4>Ніхто не прочитає</h4><p>Зміст повідомлень стороннім не прочитати: вони бачать лише зашифровані байти.</p></div>
+<div class="card"><div class="card-kicker">Цілісність</div><h4>Ніхто непомітно не змінить</h4><p>Якщо хтось змінить дані дорогою, це буде виявлено, і зʼєднання розірветься.</p></div>
+<div class="card"><div class="card-kicker">Автентифікація</div><h4>Це справді той сайт</h4><p>Браузер перевіряє, що відповідає саме <code>tasks.example.com</code>, а не підробка.</p></div>
+</div>
+
+<div class="demo reveal" id="tlsDemo">
+<div class="demo-head"><h3>Порівняйте: що бачить сторонній у мережі</h3><span class="demo-tag"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>спрощена модель</span></div>
+<div class="demo-body">
+<p style="margin-top:0">Студент у кафе через публічний Wi-Fi позначає завдання 42 як виконане. У тій самій мережі є сторонній. Надішліть однаковий запит через HTTP і через HTTPS.</p>
+<div class="row" style="margin-bottom:16px">
+<button class="btn btn-primary" type="button" id="tlsSend">Надіслати запит</button>
+<label class="switch"><input type="checkbox" id="tlsTamper"> Сторонній намагається змінити дані</label>
+</div>
+<div class="prot-grid">
+<div class="prot-panel">
+<h4><svg class="icon" style="color:var(--warn)" aria-hidden="true"><use href="#i-unlock"/></svg>HTTP</h4>
+<div class="track" aria-hidden="true">
+<div class="track-line"></div>
+<div class="track-node client"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg></div>
+<div class="track-node mid" id="midHttp"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></div>
+<div class="track-node server"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></div>
+<div class="track-packet plain" id="pktHttp"></div>
+</div>
+<div class="track-labels" aria-hidden="true"><span>клієнт</span><span>сторонній</span><span>сервер</span></div>
+<div class="observer"><p class="code-label">Що бачить сторонній</p><pre class="code" id="obsHttp" tabindex="0"><span class="t-muted">Натисніть «Надіслати запит»</span></pre></div>
+<div class="result-line" id="resHttp" aria-live="polite">Очікування запиту…</div>
+</div>
+<div class="prot-panel">
+<h4><svg class="icon" style="color:var(--teal)" aria-hidden="true"><use href="#i-lock"/></svg>HTTPS</h4>
+<div class="track" aria-hidden="true">
+<div class="track-line"></div>
+<div class="track-node client"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg></div>
+<div class="track-node mid" id="midHttps"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></div>
+<div class="track-node server"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></div>
+<div class="track-packet enc" id="pktHttps"></div>
+</div>
+<div class="track-labels" aria-hidden="true"><span>клієнт</span><span>сторонній</span><span>сервер</span></div>
+<div class="observer"><p class="code-label">Що бачить сторонній</p><pre class="code" id="obsHttps" tabindex="0"><span class="t-muted">Натисніть «Надіслати запит»</span></pre></div>
+<div class="result-line" id="resHttps" aria-live="polite">Очікування запиту…</div>
+</div>
+</div>
+</div>
+<div class="demo-foot">«Зашифровані» символи в моделі — випадковий набір для ілюстрації, а не справжнє шифрування.</div>
+</div>
+
+<h3>Сертифікат — «посвідчення» сайту</h3>
+<div class="grid-2 reveal">
+<div class="prose">
+<p>Як браузер дізнається, що перед ним справжній сайт? Сайт показує <strong>цифровий сертифікат</strong> — електронне посвідчення. Його видає <strong>центр сертифікації</strong> (Certificate Authority, CA), якому довіряє браузер.</p>
+<p>Браузер, зокрема, перевіряє, що:</p>
+<ul>
+<li>посвідчення видав центр, якому браузер довіряє;</li>
+<li>воно видане саме для цього сайту;</li>
+<li>воно чинне, тобто строк дії не минув.</li>
+</ul>
+<p>Якщо щось не так, браузер покаже попередження. <strong>Не ігноруйте його</strong>, особливо на сторінках входу.</p>
+</div>
+<div class="card" aria-label="Приклад сертифіката">
+<div class="card-kicker"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Навчальний приклад (вигаданий)</div>
+<dl class="cert">
+<dt>Для кого</dt><dd>tasks.example.com</dd>
+<dt>Хто видав</dt><dd>Example Demo CA</dd>
+<dt>Діє з</dt><dd>2026-11-30</dd>
+<dt>Діє до</dt><dd>2027-02-28</dd>
+</dl>
+<p style="margin-top:12px;font-size:.9rem;color:var(--muted)">Звичайний сертифікат підтверджує, що сайт справді керує цим доменом. Але він не гарантує, що власник сайту чесний: шахрайський сайт теж може мати сертифікат і працювати через HTTPS.</p>
+</div>
+</div>
+
+<h3>Від чого HTTPS захищає, а від чого — ні</h3>
+<div class="grid-2 reveal">
+<div class="card">
+<h4 style="color:var(--ok)">Захищає</h4>
+<ul class="checklist yes">
+<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Зміст запитів і відповідей у мережі: шлях і параметри адреси, паролі, токени, дані форм.</span></li>
+<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Від непомітної зміни даних дорогою.</span></li>
+<li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Від підробленого сервера, якщо сертифікат перевірено.</span></li>
+</ul>
+</div>
+<div class="card">
+<h4 style="color:var(--err)">Не захищає</h4>
+<ul class="checklist no">
+<li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span>Сам факт, що ви заходили на сайт: зазвичай видно його імʼя та IP-адресу.</span></li>
+<li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span>Дані на самому сервері: сервер бачить усе, що ви надіслали.</span></li>
+<li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span>Від шахрайського сайту: він теж може працювати через HTTPS.</span></li>
+<li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span>Від помилок і вразливостей у коді сайту.</span></li>
+</ul>
+</div>
+</div>
+
+<div class="callout sec">
+<svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+<div>
+<p class="callout-title">HTTPS захищає дорогу, а не сам сайт</p>
+<p>Броньований автомобіль надійно довезе гроші до банку. Але він не допоможе, якщо в самому банку сейф без замка. Так і тут: якщо сайт не перевіряє права, будь-хто зможе змінити чуже завдання, причому через ідеально захищене HTTPS-зʼєднання. Тому Red Team і Blue Team перевіряють сам сайт, а не лише наявність HTTPS.</p>
+</div>
+</div>
+
+<details class="more">
+<summary>Для допитливих</summary>
+<ul>
+<li>Актуальна специфікація TLS 1.3 — <a href="https://www.rfc-editor.org/rfc/rfc9846.html" rel="noopener">RFC 9846</a> (липень 2026). Вона замінила попередню, RFC 8446.</li>
+<li>Як саме TLS домовляється про ключі шифрування (TLS handshake), ми розглянемо пізніше.</li>
+<li>Крім звичайних, бувають сертифікати, що додатково підтверджують організацію-власника.</li>
+</ul>
+</details>
+
+<div class="keypoints"><h3>Головне</h3><ul>
+<li>HTTPS = HTTP + захист TLS: ніхто не прочитає, непомітно не змінить, а сайт справжній.</li>
+<li>Сертифікат — «посвідчення» сайту. Попередження браузера про сертифікат не можна ігнорувати.</li>
+<li>HTTPS не означає, що сайт чесний чи що в ньому немає вразливостей.</li>
+</ul></div>
+
+<aside class="refs" aria-label="Першоджерела до розділу 2">
+<h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Першоджерела</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.1" rel="noopener">RFC 9110, §4.2.1 — http URI Scheme</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.2" rel="noopener">§4.2.2 — https URI Scheme</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.3.4" rel="noopener">RFC 9110, §4.3.4 — https Certificate Verification</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-1" rel="noopener">RFC 9846, §1 — TLS 1.3: властивості захищеного каналу</a></li>
+<li><a href="https://owasp.org/www-project-top-ten/" rel="noopener">OWASP Top Ten — найпоширеніші ризики вебзастосунків</a></li>
+</ul>
+</aside>
+</section>
+
+<section class="section" id="url" aria-labelledby="h-url">
+<div class="section-head"><span class="section-num">03</span><h2 id="h-url">З чого складається адреса (URL)</h2></div>
+<p class="section-intro">URL — це повна адреса ресурсу. З неї браузер дізнається, куди і як звертатися.</p>
+
+<div class="analogy reveal">
+<svg class="analogy-icon" aria-hidden="true"><use href="#i-bulb"/></svg>
+<p><strong>Аналогія: поштова адреса.</strong> Спосіб доставки (звичайна пошта чи рекомендований лист) — це <em>scheme</em>. Місто й вулиця — <em>host</em>. Номер підʼїзду — <em>port</em>. Квартира — <em>path</em>. Примітка «залишити біля дверей» — <em>query</em>. А закладка «почати читати з другої сторінки» — це <em>fragment</em>, і її знаєте лише ви.</p>
+</div>
+
+<div class="def">
+<p class="def-label">Офіційні визначення · <a href="https://www.rfc-editor.org/rfc/rfc3986.html" rel="noopener">RFC 3986, Abstract і §1.1.3</a></p>
+<p><strong>URI</strong> (Uniform Resource Identifier) — компактна послідовність символів, яка ідентифікує абстрактний або фізичний ресурс.</p>
+<p class="def-orig" lang="en">“A Uniform Resource Identifier (URI) is a compact sequence of characters that identifies an abstract or physical resource.”</p>
+<p><strong>URL</strong> (Uniform Resource Locator) — різновид URI, який не лише ідентифікує ресурс, а й описує, як до нього дістатися, наприклад його мережеве розташування.</p>
+</div>
+<div class="demo reveal" id="urlDemo">
+<div class="demo-head"><h3>Розберіть адресу на частини</h3><span class="demo-tag"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>працює без Інтернету</span></div>
+<div class="demo-body">
+<div class="field">
+<label for="urlInput">Введіть або змініть адресу</label>
+<input type="url" id="urlInput" spellcheck="false" autocomplete="off" value="https://tasks.example.com/api/v1/tasks?status=open&amp;sort=due#comments">
+</div>
+<div class="row" style="margin-bottom:14px" role="group" aria-label="Готові приклади">
+<span style="font-size:.82rem;color:var(--muted);font-weight:600">Приклади:</span>
+<button class="btn btn-sm" type="button" data-url="https://tasks.example.com/api/v1/tasks?status=open&amp;sort=due#comments">Список завдань</button>
+<button class="btn btn-sm" type="button" data-url="http://tasks.example.com:8080/api/v1/tasks/42">Інший порт</button>
+<button class="btn btn-sm" type="button" data-url="https://tasks.example.com:443/api/v1/tasks/42#history">Порт 443 вказано явно</button>
+<button class="btn btn-sm" type="button" data-url="https://tasks.example.com/api/v1/search?q=звіт">Українські літери</button>
+</div>
+<div class="url-display" id="urlDisplay" role="group" aria-label="Частини URL"></div>
+<div class="url-error" id="urlError" role="alert"></div>
+<div class="url-explain">
+<ul class="url-comp-list" id="urlList"></ul>
+<div class="url-detail" id="urlDetail" aria-live="polite"></div>
+</div>
+<div style="margin-top:18px">
+<p class="code-label">Що насправді отримає сервер</p>
+<pre class="code" id="urlRequest"></pre>
+</div>
+</div>
+<div class="demo-foot">Браузер може трохи змінити адресу: прибрати стандартний порт або закодувати українські літери у вигляді <code>%D0%B7…</code>.</div>
+</div>
+
+<div class="table-wrap reveal">
+<table>
+<caption class="visually-hidden">Частини URL та їхнє призначення</caption>
+<thead><tr><th scope="col">Частина</th><th scope="col">Приклад</th><th scope="col">Для чого</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="c-scheme">Scheme (схема)</th><td><code>https</code></td><td>Як підключатися: із захистом (<code>https</code>) чи без нього (<code>http</code>).</td></tr>
+<tr><th scope="row" class="c-host">Host (хост)</th><td><code>tasks.example.com</code></td><td>До якого сервера звертатися.</td></tr>
+<tr><th scope="row" class="c-port">Port (порт)</th><td><code>8443</code></td><td>Номер «входу» на сервері. Якщо не вказано: 80 для http, 443 для https.</td></tr>
+<tr><th scope="row" class="c-path">Path (шлях)</th><td><code>/api/v1/tasks</code></td><td>Який саме ресурс на сервері потрібен.</td></tr>
+<tr><th scope="row" class="c-query">Query (параметри)</th><td><code>?status=open</code></td><td>Додаткові умови: фільтр, сортування, пошук.</td></tr>
+<tr><th scope="row" class="c-fragment">Fragment (фрагмент)</th><td><code>#comments</code></td><td>Місце на сторінці. <strong>Серверу не надсилається</strong> — його використовує лише браузер.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout sec">
+<svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+<div><p class="callout-title">Не передавайте паролі й токени в адресі</p><p>Навіть із HTTPS адреса зберігається в історії браузера та в журналах сервера. Секретам там не місце.</p></div>
+</div>
+
+<details class="more">
+<summary>Для допитливих</summary>
+<ul>
+<li>Загальні правила запису адрес описує RFC 3986, а браузери розбирають адреси за WHATWG URL Standard.</li>
+<li>Українські літери й пробіли в адресі кодуються через знак <code>%</code> (percent-encoding): <code>з</code> → <code>%D0%B7</code>.</li>
+</ul>
+</details>
+
+<div class="keypoints"><h3>Головне</h3><ul>
+<li>Адреса = схема + хост + (порт) + шлях + (параметри) + (фрагмент).</li>
+<li>Шлях і параметри надсилаються серверу, фрагмент (<code>#…</code>) — ні.</li>
+<li>Секретні дані в адресу не кладуть.</li>
+</ul></div>
+
+<aside class="refs" aria-label="Першоджерела до розділу 3">
+<h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Першоджерела</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc3986.html#section-3" rel="noopener">RFC 3986, §3 — Syntax Components</a> · <a href="https://www.rfc-editor.org/rfc/rfc3986.html#section-3.5" rel="noopener">§3.5 — Fragment</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-7.1" rel="noopener">RFC 9110, §7.1 — Determining the Target Resource</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-17.9" rel="noopener">RFC 9110, §17.9 — Disclosure of Sensitive Information in URIs</a></li>
+<li><a href="https://url.spec.whatwg.org/" rel="noopener">WHATWG URL Standard</a></li>
+</ul>
+</aside>
+</section>
+
+<section class="section" id="messages" aria-labelledby="h-msg">
+<div class="section-head"><span class="section-num">04</span><h2 id="h-msg">Запит і відповідь</h2></div>
+<p class="section-intro">HTTP-повідомлення схоже на офіційний лист: спочатку головне, потім службові примітки, а після порожнього рядка — сам текст.</p>
+
+<div class="msg-structure reveal" aria-label="Будова HTTP-повідомлення">
+<div><b>1. Перший рядок</b><span>що робимо / який результат</span></div>
+<div><b>2. Заголовки</b><span>службова інформація</span></div>
+<div><b>3. Порожній рядок</b><span>заголовки закінчилися</span></div>
+<div><b>4. Тіло</b><span>самі дані (буває не завжди)</span></div>
+</div>
+
+<div class="demo reveal" id="anatomyDemo">
+<div class="demo-head"><h3>Натисніть на будь-яку частину повідомлення</h3>
+<div class="seg" role="group" aria-label="Тип повідомлення"><button type="button" data-msg="request" aria-pressed="true">Запит</button><button type="button" data-msg="response" aria-pressed="false">Відповідь</button></div>
+<span class="demo-tag"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>інтерактивно</span></div>
+<div class="demo-body">
+<div class="anatomy">
+<div><p class="code-label" id="anatomyLabel">Створення нового завдання</p><pre class="code" id="anatomyCode"></pre></div>
+<div class="anatomy-info" id="anatomyInfo" aria-live="polite"></div>
+</div>
+</div>
+<div class="demo-foot">Так повідомлення виглядає в HTTP/1.1. Щоб переглянути справжні запити, відкрийте в браузері DevTools (F12) → вкладку Network.</div>
+</div>
+
+<h3>Чотири заголовки, які варто знати</h3>
+<div class="table-wrap reveal">
+<table>
+<caption class="visually-hidden">Основні HTTP-заголовки</caption>
+<thead><tr><th scope="col">Заголовок</th><th scope="col">Простими словами</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>Host</code></th><td>«До якого сайту я звертаюся». На одному сервері може працювати багато сайтів.</td></tr>
+<tr><th scope="row"><code>Content-Type</code></th><td>«У якому форматі дані, які я надсилаю», наприклад <code>application/json</code>.</td></tr>
+<tr><th scope="row"><code>Accept</code></th><td>«У якому форматі я хочу отримати відповідь».</td></tr>
+<tr><th scope="row"><code>Authorization</code></th><td>«Ось моя перепустка»: токен або інші облікові дані.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Що таке JSON</h3>
+<div class="def">
+<p class="def-label">Офіційне визначення · <a href="https://www.rfc-editor.org/rfc/rfc8259.html" rel="noopener">RFC 8259, Abstract</a></p>
+<p><strong>JSON</strong> (JavaScript Object Notation) — легкий текстовий формат обміну даними, що не залежить від мови програмування.</p>
+<p class="def-orig" lang="en">“JavaScript Object Notation (JSON) is a lightweight, text-based, language-independent data interchange format.”</p>
+</div>
+<div class="grid-2 reveal">
+<div class="prose">
+<p><strong>JSON</strong> — один із найпопулярніших форматів обміну даними між сайтом і сервером. Це звичайний текст, який легко читають і люди, і програми.</p>
+<p>Дані записуються парами <code>"назва": значення</code> у фігурних дужках. Формат JSON позначають як <code>application/json</code>.</p>
+</div>
+<div><p class="code-label">Завдання у форматі JSON</p><pre class="code" data-json>{
+  "id": 42,
+  "title": "Прочитати модуль HTTP/HTTPS",
+  "status": "open",
+  "done": false
+}</pre></div>
+</div>
+
+<details class="more">
+<summary>Для допитливих</summary>
+<ul>
+<li>Назви заголовків можна писати будь-яким регістром: <code>content-type</code> і <code>Content-Type</code> — це одне й те саме.</li>
+<li>У версіях HTTP/2 і HTTP/3 повідомлення передаються не текстом, а в стиснутому двійковому вигляді. Зміст (метод, адреса, заголовки, код стану) залишається тим самим.</li>
+<li>JSON описано в RFC 8259. Він не є частиною HTTP, а лише одним із форматів тіла повідомлення.</li>
+</ul>
+</details>
+
+<div class="keypoints"><h3>Головне</h3><ul>
+<li>Запит: метод + адреса + версія, далі заголовки, порожній рядок і тіло.</li>
+<li>Відповідь: версія + код стану, далі заголовки, порожній рядок і тіло.</li>
+<li><code>Content-Type</code> — «що я надсилаю», <code>Accept</code> — «що я хочу отримати».</li>
+</ul></div>
+
+<aside class="refs" aria-label="Першоджерела до розділу 4">
+<h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Першоджерела</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-2.1" rel="noopener">RFC 9112, §2.1 — Message Format</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-7.2" rel="noopener">RFC 9110, §7.2 — Host</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-8.3" rel="noopener">§8.3 — Content-Type</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.1" rel="noopener">§12.5.1 — Accept</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-11.6.2" rel="noopener">§11.6.2 — Authorization</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8259.html" rel="noopener">RFC 8259 — JSON</a></li>
+</ul>
+</aside>
+</section>
+
+<section class="section" id="methods" aria-labelledby="h-met">
+<div class="section-head"><span class="section-num">05</span><h2 id="h-met">HTTP-методи</h2></div>
+<p class="section-intro">Метод — це «дієслово» запиту: що клієнт просить зробити з ресурсом.</p>
+<div class="def">
+<p class="def-label">Офіційне визначення · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.1" rel="noopener">RFC 9110, §9.1</a></p>
+<p><strong>Метод запиту</strong> — головне джерело змісту запиту: він показує, з якою метою клієнт надіслав запит і який результат вважатиме успішним.</p>
+<p class="def-orig" lang="en">“The request method token is the primary source of request semantics; it indicates the purpose for which the client has made this request and what is expected by the client as a successful result.”</p>
+</div>
+
+<h3>Три властивості методів</h3>
+<div class="grid-3 reveal">
+<div class="card"><div class="card-kicker">Safe</div><h4>Безпечний</h4><p>Лише <strong>читає</strong>, нічого не просить змінювати. Як подивитися розклад на дошці оголошень.</p></div>
+<div class="card"><div class="card-kicker">Idempotent</div><h4>Ідемпотентний</h4><p>Повторити запит — <strong>не страшно</strong>: результат на сервері буде той самий, що й після першого. Як натиснути кнопку ліфта кілька разів: він однаково приїде один раз.</p></div>
+<div class="card"><div class="card-kicker">Cacheable</div><h4>Кешований</h4><p>Відповідь можна <strong>зберегти й використати знову</strong>, не звертаючись до сервера. Так сторінки відкриваються швидше.</p></div>
+</div>
+
+<div class="def">
+<p class="def-label">Офіційні визначення · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.1" rel="noopener">RFC 9110, §9.2.1</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2" rel="noopener">§9.2.2</a></p>
+<p><strong>Безпечний (safe)</strong> метод має семантику «лише для читання»: клієнт не просить і не очікує жодної зміни стану на сервері.</p>
+<p class="def-orig" lang="en">“Request methods are considered "safe" if their defined semantics are essentially read-only; i.e., the client does not request, and does not expect, any state change on the origin server as a result of applying a safe method to a target resource.”</p>
+<p><strong>Ідемпотентний (idempotent)</strong> метод — такий, для якого очікуваний ефект на сервері від кількох однакових запитів такий самий, як від одного.</p>
+<p class="def-orig" lang="en">“A request method is considered "idempotent" if the intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request.”</p>
+</div>
+<div class="method-grid reveal" aria-label="Картки основних методів">
+<article class="method-card"><div class="mname">GET</div><p><strong>Отримати</strong> дані. Наприклад, переглянути завдання 42.</p><code>GET /api/v1/tasks/42</code><div class="props"><span class="badge yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Safe</span><span class="badge yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Idempotent</span><span class="badge yes">Cacheable</span></div></article>
+<article class="method-card"><div class="mname">HEAD</div><p>Як GET, але сервер повертає лише заголовки, <strong>без тіла</strong>. Зручно, щоб перевірити, чи існує ресурс.</p><code>HEAD /api/v1/tasks/42</code><div class="props"><span class="badge yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Safe</span><span class="badge yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Idempotent</span><span class="badge yes">Cacheable</span></div></article>
+<article class="method-card"><div class="mname">POST</div><p><strong>Надіслати дані на обробку</strong>: створити нове завдання, відправити форму, запустити дію.</p><code>POST /api/v1/tasks</code><div class="props"><span class="badge no"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Safe</span><span class="badge no"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Idempotent</span><span class="badge maybe">Cacheable: рідко</span></div></article>
+<article class="method-card"><div class="mname">PUT</div><p><strong>Замінити повністю</strong> (або створити) ресурс за вказаною адресою.</p><code>PUT /api/v1/tasks/42</code><div class="props"><span class="badge no"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Safe</span><span class="badge yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Idempotent</span><span class="badge no">Not cacheable</span></div></article>
+<article class="method-card"><div class="mname">PATCH</div><p><strong>Змінити частково</strong>: наприклад, лише статус завдання.</p><code>PATCH /api/v1/tasks/42</code><div class="props"><span class="badge no"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Safe</span><span class="badge maybe">Idempotent: не завжди</span><span class="badge no">Not cacheable*</span></div></article>
+<article class="method-card"><div class="mname">DELETE</div><p><strong>Видалити</strong> ресурс: після цього він недоступний за цією адресою. Чи видалить сервер дані назавжди, чи перемістить в архів, вирішує сам сервер.</p><code>DELETE /api/v1/tasks/42</code><div class="props"><span class="badge no"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Safe</span><span class="badge yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Idempotent</span><span class="badge no">Not cacheable</span></div></article>
+<article class="method-card"><div class="mname">OPTIONS</div><p>Запитати: <strong>«Що з цим ресурсом можна робити?»</strong> Сервер зазвичай відповідає списком дозволених методів.</p><code>OPTIONS /api/v1/tasks</code><div class="props"><span class="badge yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Safe</span><span class="badge yes"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Idempotent</span><span class="badge no">Not cacheable</span></div></article>
+</div>
+<p style="font-size:.88rem;color:var(--muted)">* Відповіді на POST і PATCH можна кешувати лише за особливих умов, тому на практиці це рідкість.</p>
+<p class="prose">Існують ще два методи, які зустрічаються рідко. <code>CONNECT</code> просить проксі-сервер прокласти «тунель» (так браузер відкриває HTTPS-сайти через проксі). <code>TRACE</code> — службовий метод для діагностики.</p>
+
+<h3>POST, PUT чи PATCH?</h3>
+<div class="analogy reveal">
+<svg class="analogy-icon" aria-hidden="true"><use href="#i-bulb"/></svg>
+<p><strong>Аналогія: документи в деканаті.</strong> <strong>POST</strong> — подати нову заяву: секретар сам присвоїть їй номер, і кожна подана заява буде окремою. <strong>PUT</strong> — замінити документ №42 новим примірником повністю. <strong>PATCH</strong> — виправити в документі №42 лише одне поле.</p>
+</div>
+<div class="table-wrap reveal">
+<table>
+<caption class="visually-hidden">Порівняння POST, PUT та PATCH</caption>
+<thead><tr><th scope="col"></th><th scope="col">POST</th><th scope="col">PUT</th><th scope="col">PATCH</th></tr></thead>
+<tbody>
+<tr><th scope="row">Куди</th><td><code>/tasks</code> (до списку)</td><td><code>/tasks/42</code></td><td><code>/tasks/42</code></td></tr>
+<tr><th scope="row">Що надсилаємо</th><td>Дані для обробки</td><td>Увесь ресурс повністю</td><td>Лише зміни</td></tr>
+<tr><th scope="row">Якщо повторити</th><td>Може зʼявитися дублікат</td><td>Результат той самий</td><td>Залежить від змін</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+<div><p class="callout-title">Обережно зі схемою «метод = дія в базі даних»</p><p>Часто кажуть: POST — створити, GET — прочитати, PUT — оновити, DELETE — видалити. Як підказка для запамʼятовування це зручно, але це не правило. PUT теж може створити ресурс, а POST використовують і для пошуку, і для відправлення повідомлень.</p></div>
+</div>
+
+<div class="demo reveal" id="simDemo">
+<div class="demo-head"><h3>Симулятор: спробуйте методи самі</h3><span class="demo-tag"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>навчальний сервер у браузері</span></div>
+<div class="demo-body">
+<div class="sim">
+<div>
+<div class="field"><span class="label" id="simMethodLbl">1. Оберіть метод</span><div class="seg" id="simMethods" role="group" aria-labelledby="simMethodLbl"></div></div>
+<div class="field"><label for="simPath">2. Оберіть адресу</label>
+<select id="simPath">
+<option value="/api/v1/tasks">/api/v1/tasks — список усіх завдань</option>
+<option value="/api/v1/tasks/41">/api/v1/tasks/41</option>
+<option value="/api/v1/tasks/42" selected>/api/v1/tasks/42</option>
+<option value="/api/v1/tasks/43">/api/v1/tasks/43</option>
+<option value="/api/v1/tasks/99">/api/v1/tasks/99 — такого немає</option>
+</select></div>
+<div class="field"><label for="simBody">3. Дані (JSON) <span id="simBodyHint" style="font-weight:400;color:var(--faint)"></span></label><textarea id="simBody" spellcheck="false"></textarea></div>
+<div class="row" style="margin-bottom:14px"><button class="btn btn-primary" type="button" id="simSend">4. Надіслати</button><button class="btn" type="button" id="simReset">Скинути дані</button></div>
+<div class="props row" id="simProps" aria-live="polite"></div>
+<p class="code-label" style="margin-top:16px">Ваш запит</p>
+<pre class="code" id="simReq"></pre>
+</div>
+<div class="sim-out">
+<div><p class="code-label">Відповідь сервера</p><pre class="code" id="simRes" aria-live="polite"><span class="t-muted">Оберіть метод і натисніть «Надіслати»</span></pre></div>
+<div class="sim-summary" id="simSummary">Дані на сервері ще не змінювалися.</div>
+<div><p class="code-label">Завдання на сервері</p><div class="table-wrap" style="margin:0"><table class="state-table"><caption class="visually-hidden">Поточний стан завдань</caption><thead><tr><th scope="col">id</th><th scope="col">title</th><th scope="col">status</th></tr></thead><tbody id="simState"></tbody></table></div></div>
+<div><p class="code-label">Історія запитів</p><ul class="history" id="simHistory"><li>порожньо</li></ul></div>
+</div>
+</div>
+</div>
+<div class="demo-foot">Спробуйте: GET → PATCH → GET → DELETE → GET для завдання 42. Поле <code>status</code> приймає лише <code>"open"</code> або <code>"done"</code>. Деякі службові заголовки для простоти пропущено.</div>
+</div>
+
+<h3>Ідемпотентність: перевірте на практиці</h3>
+<div class="prose"><p>Уявіть, що інтернет «підвис» і запит надіслався двічі. Чи стане від цього гірше? Оберіть операцію, натисніть кнопку кілька разів і подивіться, що відбувається з даними.</p></div>
+
+<div class="demo reveal" id="idemDemo">
+<div class="demo-head"><h3>Що буде, якщо повторити запит?</h3><span class="demo-tag"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>спрощена модель</span></div>
+<div class="demo-body">
+<div class="idem">
+<div>
+<div class="idem-ops" id="idemOps" role="group" aria-label="Операція"></div>
+<div class="row" style="margin-top:14px"><button class="btn btn-primary" type="button" id="idemSend">Надіслати ще раз</button><button class="btn" type="button" id="idemReset">Почати спочатку</button></div>
+<p class="code-label" style="margin-top:16px">Запит</p>
+<pre class="code" id="idemReq"></pre>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+<div><p class="code-label">Відповіді по черзі</p><div class="timeline" id="idemTimeline"></div></div>
+<div><p class="code-label">Дані на сервері зараз</p><pre class="code" id="idemState" style="white-space:pre-wrap;word-break:break-word"></pre></div>
+<div class="verdict" id="idemVerdict" aria-live="polite">Надішліть запит щонайменше двічі.</div>
+</div>
+</div>
+</div>
+<div class="demo-foot">Для PATCH показано два варіанти: «встановити значення» та «додати ще один коментар». Від того, що саме змінює PATCH, залежить, чи безпечно його повторювати.</div>
+</div>
+
+<h3>Три поширені помилки</h3>
+<div class="grid-3 reveal">
+<div class="card"><h4>«Безпечний» ≠ «захищений»</h4><p>GET лише читає дані. Але якщо сайт не перевіряє права, через GET можна прочитати чужі особисті дані. Метод «безпечний» (safe), а сайт — вразливий.</p></div>
+<div class="card"><h4>Той самий результат ≠ та сама відповідь</h4><p>Перший DELETE поверне <code>204</code>, другий — <code>404</code>. Відповіді різні, але результат однаковий: завдання немає. Тому DELETE ідемпотентний.</p></div>
+<div class="card"><h4>Метод — це обіцянка</h4><p>Якщо зробити <code>GET /tasks/42/remove</code>, який видаляє завдання, браузер чи пошуковий робот можуть відкрити таке посилання самі, і завдання зникне. Винним буде сервер, бо GET обіцяє лише читання.</p></div>
+</div>
+
+<div class="keypoints"><h3>Головне</h3><ul>
+<li>GET — отримати, POST — надіслати на обробку, PUT — замінити повністю, PATCH — змінити частково, DELETE — видалити.</li>
+<li>Безпечні (лише читають): GET, HEAD, OPTIONS, а також рідкісний TRACE. Ідемпотентні: усі безпечні, а також PUT і DELETE.</li>
+<li>Повтор POST може створити дублікат. Повтор PUT чи DELETE — ні.</li>
+</ul></div>
+
+<aside class="refs" aria-label="Першоджерела до розділу 5">
+<h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Першоджерела</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.1" rel="noopener">RFC 9110, §9.2.1 — Safe Methods</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2" rel="noopener">§9.2.2 — Idempotent Methods</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.3" rel="noopener">§9.2.3 — Methods and Caching</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3" rel="noopener">RFC 9110, §9.3 — Method Definitions</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5789.html#section-2" rel="noopener">RFC 5789, §2 — The PATCH Method</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-1" rel="noopener">RFC 9111 — HTTP Caching</a></li>
+<li><a href="https://www.iana.org/assignments/http-methods/" rel="noopener">IANA — HTTP Method Registry</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods" rel="noopener">MDN — HTTP request methods</a></li>
+</ul>
+</aside>
+</section>
+
+<section class="section" id="status" aria-labelledby="h-st">
+<div class="section-head"><span class="section-num">06</span><h2 id="h-st">Коди стану</h2></div>
+<p class="section-intro">Код стану — це тризначне число у відповіді, яке коротко повідомляє, чим закінчився запит. Перша цифра підказує групу.</p>
+<div class="def">
+<p class="def-label">Офіційне визначення · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15" rel="noopener">RFC 9110, §15</a></p>
+<p><strong>Код стану</strong> — тризначне ціле число, яке описує результат запиту і зміст відповіді: чи був запит успішним і що міститься у відповіді (якщо щось міститься).</p>
+<p class="def-orig" lang="en">“The status code of a response is a three-digit integer code that describes the result of the request and the semantics of the response, including whether the request was successful and what content is enclosed (if any).”</p>
+</div>
+
+<div class="status-groups reveal">
+<div class="sg g1"><b>1xx</b><span class="n">Інформація</span><p>«Отримав, працюю далі»: проміжна відповідь перед остаточною.</p></div>
+<div class="sg g2"><b>2xx</b><span class="n">Успіх</span><p>«Усе добре, зроблено».</p></div>
+<div class="sg g3"><b>3xx</b><span class="n">Перенаправлення</span><p>«Потрібна додаткова дія»: найчастіше — перейти за іншою адресою.</p></div>
+<div class="sg g4"><b>4xx</b><span class="n">Помилка клієнта</span><p>«Проблема у вашому запиті».</p></div>
+<div class="sg g5"><b>5xx</b><span class="n">Помилка сервера</span><p>«Проблема в нас, на сервері».</p></div>
+</div>
+<p class="prose">Слова після числа (наприклад, <code>Not Found</code>) написано для людей. Програми орієнтуються саме на число.</p>
+
+<div class="demo reveal" id="statusDemo">
+<div class="demo-head"><h3>Оберіть код і подивіться приклад</h3><span class="demo-tag"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>навчальні ситуації</span></div>
+<div class="demo-body">
+<div class="status-pick" id="statusPick" role="group" aria-label="Оберіть код стану"></div>
+<div class="status-detail" id="statusDetail" aria-live="polite"></div>
+</div>
+</div>
+
+<h3>401 чи 403?</h3>
+<div class="analogy reveal">
+<svg class="analogy-icon" aria-hidden="true"><use href="#i-bulb"/></svg>
+<p><strong>Аналогія: охоронець на вході до коледжу.</strong> <strong>401</strong> — «Покажіть, будь ласка, студентський квиток». <strong>403</strong> — «Квиток бачу, але в серверну студентам не можна».</p>
+</div>
+<div class="grid-2 reveal">
+<div class="card">
+<div class="card-kicker" style="color:var(--warn)">401 Unauthorized</div>
+<h4>«Хто ви?»</h4>
+<p>Немає «перепустки» або вона недійсна. Треба увійти чи надіслати правильний токен. Хоча в назві є «Unauthorized», насправді йдеться про <strong>автентифікацію</strong>, тобто про те, хто ви.</p>
+</div>
+<div class="card">
+<div class="card-kicker" style="color:var(--warn)">403 Forbidden</div>
+<h4>«Вам сюди не можна»</h4>
+<p>Сервер зрозумів запит, але відмовляється його виконувати. Найчастіша причина — у вас немає <strong>прав</strong> на цю дію. Повторювати запит із тією самою «перепусткою» марно.</p>
+</div>
+</div>
+
+<div class="keypoints"><h3>Головне</h3><ul>
+<li>2xx — успіх, 4xx — помилка в запиті, 5xx — помилка на сервері.</li>
+<li>200 — добре, 201 — створено, 204 — виконано, але даних у відповіді немає.</li>
+<li>401 — «хто ви?», 403 — «вам не можна», 404 — «не знайдено».</li>
+</ul></div>
+
+<aside class="refs" aria-label="Першоджерела до розділу 6">
+<h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Першоджерела</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15" rel="noopener">RFC 9110, §15 — Status Codes</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.2" rel="noopener">RFC 9110, §15.5.2 — 401</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.4" rel="noopener">§15.5.4 — 403</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.6" rel="noopener">§15.5.6 — 405</a></li>
+<li><a href="https://www.iana.org/assignments/http-status-codes/" rel="noopener">IANA — HTTP Status Code Registry</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status" rel="noopener">MDN — HTTP response status codes</a></li>
+</ul>
+</aside>
+</section>
+
+<section class="section" id="versions" aria-labelledby="h-ver">
+<div class="section-head"><span class="section-num">07</span><h2 id="h-ver">Версії HTTP</h2></div>
+<p class="section-intro">Зараз використовують три версії: HTTP/1.1, HTTP/2 і HTTP/3. «Мова» в них однакова, відрізняється спосіб доставки.</p>
+
+<div class="analogy reveal">
+<svg class="analogy-icon" aria-hidden="true"><use href="#i-bulb"/></svg>
+<p><strong>Аналогія: доставка посилок.</strong> Зміст посилок однаковий, змінюється лише спосіб доставки. HTTP/1.1 — курʼєр везе посилки по черзі, одну за одною. HTTP/2 — одна машина везе багато посилок одночасно, але якщо вона застрягла в заторі, чекають усі. HTTP/3 — так само одна машина, але кожна посилка має власну смугу руху: затримка однієї не зупиняє інших.</p>
+</div>
+
+<div class="versions reveal">
+<div class="card">
+<h4>HTTP/1.1</h4>
+<div class="stack" aria-label="Як працює HTTP/1.1">
+<div class="layer http">HTTP/1.1 — текст</div>
+<div class="layer tls">TLS (для https)</div>
+<div class="layer tr">TCP</div>
+</div>
+<ul><li>Повідомлення — звичайний текст.</li><li>В одному зʼєднанні відповіді приходять по черзі.</li></ul>
+</div>
+<div class="card">
+<h4>HTTP/2</h4>
+<div class="stack" aria-label="Як працює HTTP/2">
+<div class="layer http">HTTP/2 — двійкові фрейми</div>
+<div class="layer tls">TLS</div>
+<div class="layer tr">TCP</div>
+</div>
+<ul><li>Багато запитів одночасно в одному зʼєднанні.</li><li>Заголовки стискаються, тому передається менше даних.</li></ul>
+</div>
+<div class="card">
+<h4>HTTP/3</h4>
+<div class="stack" aria-label="Як працює HTTP/3">
+<div class="layer http">HTTP/3 — фрейми</div>
+<div class="layer quic">QUIC (захист вбудовано)</div>
+<div class="layer tr">UDP</div>
+</div>
+<ul><li>Працює через новий транспорт QUIC.</li><li>Втрата одного пакета не гальмує інші запити.</li></ul>
+</div>
+</div>
+<div class="def">
+<p class="def-label">Офіційні визначення · <a href="https://www.rfc-editor.org/rfc/rfc9112.html" rel="noopener">RFC 9112</a> · <a href="https://www.rfc-editor.org/rfc/rfc9113.html" rel="noopener">RFC 9113</a> · <a href="https://www.rfc-editor.org/rfc/rfc9114.html" rel="noopener">RFC 9114</a> · <a href="https://www.rfc-editor.org/rfc/rfc9000.html" rel="noopener">RFC 9000</a> · <a href="https://www.rfc-editor.org/rfc/rfc768.html" rel="noopener">RFC 768</a></p>
+<p><strong>HTTP/1.1</strong> — специфікація синтаксису повідомлень HTTP/1.1, їх розбору, керування зʼєднаннями та повʼязаних питань безпеки.</p>
+<p class="def-orig" lang="en">“This document specifies the HTTP/1.1 message syntax, message parsing, connection management, and related security concerns.”</p>
+<p><strong>HTTP/2</strong> — оптимізований спосіб передавання семантики HTTP. Стиснення полів заголовків і кілька одночасних обмінів в одному зʼєднанні зменшують навантаження на мережу і затримку.</p>
+<p><strong>HTTP/3</strong> — відображення семантики HTTP на транспортний протокол QUIC, який підтримує кілька незалежних потоків і швидке встановлення зʼєднання.</p>
+<p><strong>QUIC</strong> — транспортний протокол, який надає застосункам потоки даних, швидке встановлення зʼєднання і можливість змінити мережевий шлях без розриву зʼєднання (наприклад, перейти з Wi-Fi на мобільний інтернет). У нього вбудовано засоби, що забезпечують конфіденційність, цілісність і доступність.</p>
+<p class="def-orig" lang="en">“This document defines the core of the QUIC transport protocol.”</p>
+<p><strong>UDP</strong> (User Datagram Protocol) — простий протокол передавання окремих повідомлень (датаграм). Доставку і захист від дублювання він не гарантує, тому QUIC додає над UDP власні механізми надійності.</p>
+<p class="def-orig" lang="en">“The protocol is transaction oriented, and delivery and duplicate protection are not guaranteed.”</p>
+</div>
+<div class="semantic-bar">Однакове у всіх версіях: методи · коди стану · заголовки · адреси</div>
+<p class="prose" style="margin-top:1.2em">Методи, коди стану й заголовки, які ви вивчили, працюють однаково в усіх трьох версіях. Відрізняється лише вигляд повідомлень під час передавання: текстовий формат із розділу 4 — особливість HTTP/1.1. Яку версію використати, браузер і сервер домовляються самі.</p>
+
+<div class="keypoints"><h3>Головне</h3><ul>
+<li>HTTP/1.1, HTTP/2 і HTTP/3 відрізняються способом передавання, а не змістом.</li>
+<li>Методи, коди стану й заголовки в них однакові.</li>
+</ul></div>
+
+<aside class="refs" aria-label="Першоджерела до розділу 7">
+<h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Першоджерела</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-1" rel="noopener">RFC 9110, §1 — спільна семантика HTTP</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-1" rel="noopener">RFC 9112 — HTTP/1.1</a> · <a href="https://www.rfc-editor.org/rfc/rfc9113.html#section-1" rel="noopener">RFC 9113 — HTTP/2</a> · <a href="https://www.rfc-editor.org/rfc/rfc9114.html#section-1" rel="noopener">RFC 9114 — HTTP/3</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP" rel="noopener">MDN — Evolution of HTTP</a></li>
+</ul>
+</aside>
+</section>
+
+<section class="section" id="quiz" aria-labelledby="h-quiz">
+<div class="section-head"><span class="section-num">08</span><h2 id="h-quiz">Самоперевірка</h2></div>
+<p class="section-intro">10 запитань на розуміння. Відповіді ніде не зберігаються й нікуди не надсилаються. Можна проходити скільки завгодно разів.</p>
+<div class="quiz" id="quizBox"></div>
+</section>
+
+<section class="section" id="sources" aria-labelledby="h-src">
+<div class="section-head"><span class="section-num">09</span><h2 id="h-src">Використані джерела</h2></div>
+<p class="section-intro">Матеріал підготовлено за офіційними специфікаціями та довідковою документацією. Статус специфікацій HTTP і TLS (RFC 9110–9114, 9846, 9931, 5789, 3986) перевірено на сайті RFC Editor у грудні 2026 року.</p>
+<div class="sources-list">
+<div>
+<h3>Специфікації HTTP</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110 — HTTP Semantics</a> (STD 97, 2022)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9111.html" rel="noopener">RFC 9111 — HTTP Caching</a> (STD 98, 2022)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9112.html" rel="noopener">RFC 9112 — HTTP/1.1</a> (STD 99, 2022; доповнено <a href="https://www.rfc-editor.org/rfc/rfc9931.html" rel="noopener">RFC 9931</a>, 2026)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9113.html" rel="noopener">RFC 9113 — HTTP/2</a> (2022)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9114.html" rel="noopener">RFC 9114 — HTTP/3</a> (2022)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5789.html" rel="noopener">RFC 5789 — PATCH Method for HTTP</a> (2010)</li>
+</ul>
+</div>
+<div>
+<h3>TLS, адреси та формати даних</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9846.html" rel="noopener">RFC 9846 — TLS 1.3</a> (липень 2026; замінює <a href="https://www.rfc-editor.org/rfc/rfc8446.html" rel="noopener">RFC 8446</a>)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc3986.html" rel="noopener">RFC 3986 — URI Generic Syntax</a> (STD 66)</li>
+<li><a href="https://url.spec.whatwg.org/" rel="noopener">WHATWG URL Standard</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8259.html" rel="noopener">RFC 8259 — JSON</a> · <a href="https://www.rfc-editor.org/rfc/rfc7396.html" rel="noopener">RFC 7396 — JSON Merge Patch</a> · <a href="https://www.rfc-editor.org/rfc/rfc6902.html" rel="noopener">RFC 6902 — JSON Patch</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9293.html" rel="noopener">RFC 9293 — TCP</a> (STD 7, 2022) · <a href="https://www.rfc-editor.org/rfc/rfc768.html" rel="noopener">RFC 768 — UDP</a> · <a href="https://www.rfc-editor.org/rfc/rfc9000.html" rel="noopener">RFC 9000 — QUIC</a> (2021) · <a href="https://www.rfc-editor.org/rfc/rfc1034.html" rel="noopener">RFC 1034 — DNS</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2606.html" rel="noopener">RFC 2606 — зарезервовані доменні імена</a> · <a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737 — IP-адреси для документації</a></li>
+</ul>
+</div>
+<div>
+<h3>Реєстри та довідкова документація</h3>
+<ul>
+<li><a href="https://www.iana.org/assignments/http-methods/" rel="noopener">IANA — HTTP Method Registry</a> · <a href="https://www.iana.org/assignments/http-status-codes/" rel="noopener">IANA — HTTP Status Code Registry</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP" rel="noopener">MDN Web Docs — HTTP</a></li>
+<li><a href="https://owasp.org/www-project-top-ten/" rel="noopener">OWASP Top Ten</a> · <a href="https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/" rel="noopener">OWASP Top 10:2025 — A01 Broken Access Control</a></li>
+</ul>
+</div>
+</div>
+</section>
+
+</main>
+
+</div>
+
+<footer class="site-footer">
+<div>Навчальний матеріал студентських студій КІБіТ · Web Development &amp; Cybersecurity. Сторінка працює автономно: без зовнішніх бібліотек, шрифтів, аналітики та збирання даних. Усі дослідження безпеки — лише у власному авторизованому навчальному середовищі.</div>
+</footer>
+
+<script>
+(function () {
+'use strict';
+document.documentElement.classList.add('js');
+
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); };
+var span = function (cls, s) { return '<span class="' + cls + '">' + esc(s) + '</span>'; };
+var encoder = new TextEncoder();
+var byteLen = function (s) { return encoder.encode(s).length; };
+var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+var reduced = function () { return motionQuery.matches; };
+var HOST = 'tasks.example.com';
+var TOKEN = 'demo-token-student-a';
+
+function hlJson(line) {
+var re = /("(?:[^"\\]|\\.)*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g;
+var out = '', last = 0, m;
+while ((m = re.exec(line))) {
+out += esc(line.slice(last, m.index));
+if (m[1]) out += m[2] ? span('t-key', m[1]) + esc(m[2]) : span('t-str', m[1]);
+else if (m[3]) out += span('t-kw', m[3]);
+else out += span('t-num', m[4]);
+last = re.lastIndex;
+}
+return out + esc(line.slice(last));
+}
+
+function hlStart(line) {
+var p = line.split(' ');
+if (/^HTTP\//.test(p[0])) return span('t-ver', p[0]) + ' ' + span('t-code', p[1] || '') + (p.length > 2 ? ' ' + span('t-reason', p.slice(2).join(' ')) : '');
+return span('t-method', p[0]) + ' ' + span('t-target', p[1] || '') + ' ' + span('t-ver', p[2] || '');
+}
+
+function highlightHttp(text) {
+var lines = text.split('\n'), out = [], body = false;
+lines.forEach(function (line, i) {
+if (i === 0) { out.push(hlStart(line)); return; }
+if (!body && line === '') { body = true; out.push(''); return; }
+if (!body) {
+var k = line.indexOf(':');
+out.push(k < 0 ? esc(line) : span('t-hname', line.slice(0, k)) + span('t-punc', ':') + span('t-hval', line.slice(k + 1)));
+} else out.push(hlJson(line));
+});
+return out.join('\n');
+}
+
+$$('pre[data-http]').forEach(function (pre) { pre.innerHTML = highlightHttp(pre.textContent); });
+$$('pre[data-json]').forEach(function (pre) { pre.innerHTML = pre.textContent.split('\n').map(hlJson).join('\n'); });
+
+function buildMessage(start, headers, body) {
+var lines = [start];
+headers.forEach(function (h) { lines.push(h[0] + ': ' + h[1]); });
+var t = lines.join('\n');
+if (body !== undefined && body !== null) t += '\n\n' + body;
+return t;
+}
+
+var menuBtn = $('#menuBtn'), toc = $('#toc');
+menuBtn.addEventListener('click', function () {
+var open = toc.classList.toggle('open');
+menuBtn.setAttribute('aria-expanded', String(open));
+});
+$$('a', toc).forEach(function (a) {
+a.addEventListener('click', function () { toc.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); });
+});
+document.addEventListener('keydown', function (e) {
+if (e.key === 'Escape' && toc.classList.contains('open')) { toc.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus(); }
+});
+
+var readBar = $('#readProgress'), readLbl = $('#topProgressLabel');
+function onScroll() {
+var h = document.documentElement;
+var max = h.scrollHeight - h.clientHeight;
+var pct = max > 0 ? Math.min(100, Math.round(h.scrollTop / max * 100)) : 0;
+readBar.style.width = pct + '%';
+readLbl.textContent = 'Прочитано ' + pct + '%';
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+var sections = $$('main .section');
+var tocLinks = {};
+$$('a', toc).forEach(function (a) { tocLinks[a.getAttribute('href').slice(1)] = a; });
+var visited = {};
+function updateVisited() {
+var n = Object.keys(visited).length;
+$('#tocCount').textContent = 'Переглянуто розділів: ' + n + ' з ' + sections.length;
+$('#tocMeter').style.width = (n / sections.length * 100) + '%';
+}
+if ('IntersectionObserver' in window) {
+var spy = new IntersectionObserver(function (entries) {
+entries.forEach(function (en) {
+if (!en.isIntersecting) return;
+var id = en.target.id;
+Object.keys(tocLinks).forEach(function (k) { tocLinks[k].removeAttribute('aria-current'); });
+if (tocLinks[id]) { tocLinks[id].setAttribute('aria-current', 'true'); tocLinks[id].classList.add('visited'); }
+visited[id] = true;
+updateVisited();
+});
+}, { rootMargin: '-35% 0px -55% 0px' });
+sections.forEach(function (s) { spy.observe(s); });
+var rev = new IntersectionObserver(function (entries) {
+entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); rev.unobserve(en.target); } });
+}, { rootMargin: '0px 0px -8% 0px' });
+$$('.reveal').forEach(function (el) { rev.observe(el); });
+} else {
+$$('.reveal').forEach(function (el) { el.classList.add('in'); });
+}
+updateVisited();
+
+var csSteps = [
+{ t: 'Ви вводите адресу', d: 'У браузері вводять https://tasks.example.com і натискають Enter. Браузер розбирає адресу: захищене зʼєднання (https), сайт tasks.example.com.', active: ['cs-browser'] },
+{ t: 'Пошук IP-адреси (DNS)', d: 'Компʼютери в мережі знаходять одне одного за IP-адресами. Тому браузер спочатку запитує в DNS («телефонного довідника» інтернету) адресу сайту і отримує, наприклад, 192.0.2.10.', active: ['cs-browser', 'cs-dns'], lines: ['cs-dns-line'] },
+{ t: 'Підключення до сервера', d: 'Браузер підключається до сервера. Для https він також перевіряє сертифікат сайту і вмикає захист (шифрування).', active: ['cs-browser', 'cs-server'], lines: ['cs-conn-line'] },
+{ t: 'Запит', d: 'Браузер надсилає HTTP-запит: «GET /api/v1/tasks — дай, будь ласка, список завдань».', active: ['cs-browser'], lines: ['cs-conn-line'], packet: { x: 300, y: 170, to: 460, label: 'GET /api/v1/tasks' } },
+{ t: 'Сервер працює', d: 'Сервер перевіряє, хто надіслав запит і чи має він на це право, знаходить потрібні завдання і готує відповідь.', active: ['cs-server'], lines: ['cs-conn-line'] },
+{ t: 'Відповідь', d: 'Сервер повертає код 200 OK («усе добре») і список завдань у форматі JSON.', active: ['cs-server'], lines: ['cs-conn-line'], packet: { x: 460, y: 170, to: 300, label: '200 OK + JSON' } },
+{ t: 'Результат на екрані', d: 'Браузер показує список завдань. Для кожного наступного запиту ці кроки повторяться.', active: ['cs-browser'], screen: true }
+];
+var csIdx = 0, csTimer = null, csAnimTimer = null;
+var csDots = $('#csDots');
+csSteps.forEach(function (s, i) {
+var b = document.createElement('button');
+b.type = 'button'; b.textContent = String(i + 1);
+b.setAttribute('aria-label', 'Крок ' + (i + 1) + ': ' + s.t);
+b.addEventListener('click', function () { stopPlay(); showStep(i); });
+csDots.appendChild(b);
+});
+var packet = $('#cs-packet'), packetText = $('#cs-packet-text');
+function setPacket(x, y, op) {
+packet.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+packet.style.opacity = String(op);
+}
+function showStep(i) {
+csIdx = i;
+var s = csSteps[i];
+['cs-browser', 'cs-server', 'cs-dns'].forEach(function (id) { document.getElementById(id).classList.toggle('is-active', s.active.indexOf(id) >= 0); });
+['cs-dns-line', 'cs-conn-line'].forEach(function (id) { document.getElementById(id).classList.toggle('is-active', !!(s.lines && s.lines.indexOf(id) >= 0)); });
+$('#cs-screen').classList.toggle('is-filled', !!s.screen);
+clearTimeout(csAnimTimer);
+if (s.packet) {
+packetText.textContent = s.packet.label;
+var prevTransition = packet.style.transition;
+packet.style.transition = 'none';
+setPacket(s.packet.x, s.packet.y, 1);
+packet.getBoundingClientRect();
+packet.style.transition = prevTransition;
+if (reduced()) setPacket(s.packet.to, s.packet.y, 1);
+else csAnimTimer = setTimeout(function () { setPacket(s.packet.to, s.packet.y, 1); }, 40);
+} else setPacket(380, 170, 0);
+$('#csCaption').innerHTML = '<h4>Крок ' + (i + 1) + ' з ' + csSteps.length + '. ' + esc(s.t) + '</h4><p>' + esc(s.d) + '</p>';
+$$('button', csDots).forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+$('#csPrev').disabled = i === 0;
+$('#csNext').disabled = i === csSteps.length - 1;
+}
+function stopPlay() { clearInterval(csTimer); csTimer = null; $('#csPlay').textContent = 'Відтворити все'; }
+$('#csPrev').addEventListener('click', function () { stopPlay(); if (csIdx > 0) showStep(csIdx - 1); });
+$('#csNext').addEventListener('click', function () { stopPlay(); if (csIdx < csSteps.length - 1) showStep(csIdx + 1); });
+$('#csPlay').addEventListener('click', function () {
+if (csTimer) { stopPlay(); return; }
+showStep(0);
+$('#csPlay').textContent = 'Зупинити';
+csTimer = setInterval(function () {
+if (csIdx >= csSteps.length - 1) { stopPlay(); return; }
+showStep(csIdx + 1);
+}, 2600);
+});
+showStep(0);
+
+var tlsBody = '{"status":"done"}';
+var tlsBodyTampered = '{"status":"open"}';
+function tlsRequest(body) {
+return buildMessage('PATCH /api/v1/tasks/42 HTTP/1.1', [['Host', HOST], ['Authorization', 'Bearer ' + TOKEN], ['Content-Type', 'application/merge-patch+json'], ['Content-Length', String(byteLen(body))]], body);
+}
+function randomCipher(n) {
+var hex = '0123456789abcdef', s = '', bytes = new Uint8Array(n);
+if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+else for (var k = 0; k < n; k++) bytes[k] = Math.floor(Math.random() * 256);
+for (var i = 0; i < n; i++) { s += hex[bytes[i] >> 4] + hex[bytes[i] & 15]; s += (i % 16 === 15) ? '\n' : ' '; }
+return s.trim();
+}
+function runPacket(el) {
+el.classList.remove('go');
+if (reduced()) { el.style.opacity = '1'; el.style.left = 'calc(100% - 52px)'; return; }
+el.style.opacity = ''; el.style.left = '';
+el.getBoundingClientRect();
+el.classList.add('go');
+}
+function setResult(el, cls, icon, html) {
+el.className = 'result-line ' + cls;
+el.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#' + icon + '"/></svg><span>' + html + '</span>';
+}
+$('#tlsTamper').addEventListener('change', function () {
+var on = this.checked;
+$('#midHttp').classList.toggle('attacker', on);
+$('#midHttps').classList.toggle('attacker', on);
+});
+$('#tlsSend').addEventListener('click', function () {
+var tamper = $('#tlsTamper').checked;
+runPacket($('#pktHttp')); runPacket($('#pktHttps'));
+var obsH = '<span class="t-muted">IP: 192.0.2.77:51544 → 192.0.2.10:80</span>\n\n' + highlightHttp(tlsRequest(tlsBody));
+if (tamper) obsH += '\n\n<span class="t-muted">… сторонній замінює дані на </span>' + span('t-str', tlsBodyTampered) + '';
+$('#obsHttp').innerHTML = obsH;
+var obsS = '<span class="t-muted">IP: 192.0.2.77:51545 → 192.0.2.10:443\nІмʼя сайту: tasks.example.com\nРозмір: ~' + (byteLen(tlsRequest(tlsBody)) + 22) + ' байтів\nВміст:</span>\n' + esc(randomCipher(48));
+if (tamper) obsS += '\n\n<span class="t-muted">… сторонній змінює кілька зашифрованих байтів</span>';
+$('#obsHttps').innerHTML = obsS;
+var delay = reduced() ? 0 : 1600;
+setResult($('#resHttp'), '', 'i-clock', 'Передавання…');
+setResult($('#resHttps'), '', 'i-clock', 'Передавання…');
+setTimeout(function () {
+if (tamper) setResult($('#resHttp'), 'bad', 'i-alert', 'Сервер отримав підмінені дані <code>{"status":"open"}</code> і виконав їх. Ніхто не помітив підміни, а сторонній ще й побачив токен-«перепустку».');
+else setResult($('#resHttp'), 'bad', 'i-alert', 'Запит дійшов, але сторонній прочитав усе, зокрема токен-«перепустку». Тепер він може діяти від імені студента.');
+if (tamper) setResult($('#resHttps'), 'good', 'i-shield', 'Підміну виявлено: зʼєднання розірвано, змінені дані сервер не прийняв. Що було в запиті, сторонній так і не дізнався.');
+else setResult($('#resHttps'), 'good', 'i-lock', 'Запит дійшов без змін. Сторонній бачив лише, з яким сайтом іде обмін і скільки даних передано.');
+}, delay);
+});
+
+var URL_INFO = {
+scheme: { name: 'Scheme', cls: 'c-scheme', text: function (u) { return '<p>Спосіб підключення. ' + (u.protocol === 'https:' ? '<code>https</code> — із захистом: дані шифруються, а справжність сайту перевіряється за сертифікатом.' : '<code>http</code> — без захисту: дані йдуть мережею відкритим текстом.') + '</p>'; } },
+host: { name: 'Host', cls: 'c-host', text: function (u) { return '<p>Імʼя сервера, до якого звертаємося. Браузер дізнається його IP-адресу через DNS, а саме імʼя передає серверу в заголовку <code>Host</code>.</p><p>Великі й малі літери в імені сайту не розрізняються.</p>'; } },
+port: { name: 'Port', cls: 'c-port', text: function (u) { var def = u.protocol === 'https:' ? '443' : '80'; return u.port ? '<p>Вказано нестандартний порт <code>' + esc(u.port) + '</code>. Його також буде додано до заголовка <code>Host</code>.</p>' : '<p>Порт не вказано, тому використовується стандартний: <code>' + def + '</code>. (80 — для http, 443 — для https.)</p><p>Якщо вказати стандартний порт явно, браузер просто прибере його з адреси.</p>'; } },
+path: { name: 'Path', cls: 'c-path', text: function (u) { return '<p>Шлях до потрібного ресурсу на сервері, як папки й файли на компʼютері.</p><p>Шлях каже, <em>до чого</em> звертаємося, а метод (GET, POST…) — <em>що</em> з ним зробити.</p>'; } },
+query: { name: 'Query', cls: 'c-query', text: function (u) { var html = '<p>Додаткові параметри після знака <code>?</code>. Зазвичай мають вигляд <code>назва=значення</code> і розділяються знаком <code>&amp;</code>. Надсилаються серверу.</p>'; var items = []; u.searchParams.forEach(function (v, k) { items.push('<li><code>' + esc(k) + '</code> = <code>' + esc(v) + '</code></li>'); }); if (items.length) html += '<p>У цій адресі:</p><ul>' + items.join('') + '</ul>'; if (/%[0-9A-F]{2}/i.test(u.search)) html += '<p>Українські літери браузер закодував через <code>%</code>, щоб їх можна було передати в адресі.</p>'; return html; } },
+fragment: { name: 'Fragment', cls: 'c-fragment', text: function (u) { return '<p>Місце на сторінці, до якого треба прокрутити. Ця частина залишається в браузері й <strong>не надсилається серверу</strong>. Перевірте це в блоці «Що насправді отримає сервер» нижче.</p>'; } }
+};
+var urlInput = $('#urlInput'), urlSel = 'host', urlParsed = null;
+function absent(key, u) {
+if (key === 'port') return !u.port;
+if (key === 'query') return !u.search;
+if (key === 'fragment') return !u.hash;
+return false;
+}
+function compValue(key, u) {
+switch (key) {
+case 'scheme': return u.protocol.slice(0, -1);
+case 'host': return u.hostname;
+case 'port': return u.port || ('типовий: ' + (u.protocol === 'https:' ? '443' : '80'));
+case 'path': return u.pathname;
+case 'query': return u.search ? u.search.slice(1) : 'немає';
+case 'fragment': return u.hash ? u.hash.slice(1) : 'немає';
+}
+return '';
+}
+function renderUrl() {
+var raw = urlInput.value.trim();
+var err = $('#urlError');
+var u;
+try { u = new URL(raw); } catch (e) { u = null; }
+if (!u || (u.protocol !== 'http:' && u.protocol !== 'https:')) {
+err.textContent = u ? 'Аналізатор розрахований лише на адреси зі схемами http та https.' : 'Це не схоже на абсолютний URL. Почніть зі схеми, наприклад https://';
+return;
+}
+err.textContent = '';
+urlParsed = u;
+var segs = [['scheme', u.protocol.slice(0, -1)], [null, '://'], ['host', u.hostname]];
+if (u.port) { segs.push([null, ':']); segs.push(['port', u.port]); }
+segs.push(['path', u.pathname]);
+if (u.search) { segs.push([null, '?']); segs.push(['query', u.search.slice(1)]); }
+if (u.hash) { segs.push([null, '#']); segs.push(['fragment', u.hash.slice(1)]); }
+var disp = $('#urlDisplay');
+disp.innerHTML = segs.map(function (s) {
+if (!s[0]) return '<span class="url-seg sep" aria-hidden="true"><span class="txt">' + esc(s[1]) + '</span><span class="lbl">&nbsp;</span></span>';
+var info = URL_INFO[s[0]];
+return '<button type="button" class="url-seg ' + info.cls + '" data-k="' + s[0] + '" aria-pressed="' + (urlSel === s[0]) + '" aria-label="' + info.name + ': ' + esc(s[1]) + '"><span class="txt">' + esc(s[1]) + '</span><span class="lbl">' + info.name + '</span></button>';
+}).join('');
+var list = $('#urlList');
+list.innerHTML = Object.keys(URL_INFO).map(function (k) {
+var info = URL_INFO[k];
+return '<li><button type="button" class="' + info.cls + '" data-k="' + k + '" aria-pressed="' + (urlSel === k) + '"><span class="k">' + info.name + '</span><span class="v' + (absent(k, u) ? ' none' : '') + '">' + esc(compValue(k, u)) + '</span></button></li>';
+}).join('');
+var info = URL_INFO[urlSel];
+$('#urlDetail').innerHTML = '<h4 class="' + info.cls + '">' + info.name + '</h4>' + info.text(u);
+var target = (u.pathname || '/') + u.search;
+var req = buildMessage('GET ' + target + ' HTTP/1.1', [['Host', u.host], ['Accept', 'application/json']]);
+var html = highlightHttp(req);
+if (u.hash) html += '\n\n<span class="t-muted">Фрагмент ' + esc(u.hash) + ' залишився в браузері й не надсилається.</span>';
+html += '\n<span class="t-muted">Зʼєднання: ' + esc(u.hostname) + ', порт ' + (u.port || (u.protocol === 'https:' ? '443' : '80')) + (u.protocol === 'https:' ? ', через TLS' : ', без TLS') + '</span>';
+$('#urlRequest').innerHTML = html;
+}
+function selectUrl(k) { urlSel = k; renderUrl(); }
+$('#urlDisplay').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) selectUrl(b.getAttribute('data-k')); });
+$('#urlList').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) selectUrl(b.getAttribute('data-k')); });
+urlInput.addEventListener('input', renderUrl);
+$$('[data-url]').forEach(function (b) { b.addEventListener('click', function () { urlInput.value = b.getAttribute('data-url'); renderUrl(); }); });
+renderUrl();
+
+var reqBody = JSON.stringify({ title: 'Підготувати звіт з лабораторної', due: '2026-12-15' }, null, 2);
+var resBody = JSON.stringify({ id: 44, title: 'Підготувати звіт з лабораторної', status: 'open', due: '2026-12-15' }, null, 2);
+var ANAT = {
+request: {
+label: 'Запит: створити нове завдання',
+start: [['method', 'POST'], ['target', '/api/v1/tasks'], ['version', 'HTTP/1.1']],
+headers: [['h-host', 'Host', HOST], ['h-ctype', 'Content-Type', 'application/json'], ['h-accept', 'Accept', 'application/json'], ['h-auth', 'Authorization', 'Bearer ' + TOKEN], ['h-clen', 'Content-Length', String(byteLen(reqBody))]],
+body: reqBody,
+first: 'method'
+},
+response: {
+label: 'Відповідь: завдання створено',
+start: [['version', 'HTTP/1.1'], ['code', '201'], ['reason', 'Created']],
+headers: [['h-location', 'Location', '/api/v1/tasks/44'], ['h-ctype-r', 'Content-Type', 'application/json'], ['h-clen', 'Content-Length', String(byteLen(resBody))]],
+body: resBody,
+first: 'code'
+}
+};
+var PARTS = {
+method: ['Метод', 'Що ми хочемо зробити. POST — надіслати дані на обробку: тут сервер створить нове завдання.', 'Методи пишуть великими літерами: GET, POST, PUT…'],
+target: ['Адреса ресурсу', 'Шлях і параметри з URL: до чого звертаємося. Імʼя сайту передається окремо, в заголовку Host, а фрагмент (#…) не передається зовсім.'],
+version: ['Версія протоколу', 'Якою версією HTTP «говоримо». У запиті вона стоїть у кінці першого рядка, у відповіді — на початку.'],
+code: ['Код стану', 'Число, що коротко описує результат. 201 Created означає: «Створено новий ресурс».'],
+reason: ['Пояснення коду', 'Підказка для людини. Програми дивляться лише на число.'],
+'h-host': ['Host', 'Імʼя сайту, до якого звертаємося. У HTTP/1.1 цей заголовок обовʼязковий у кожному запиті.'],
+'h-ctype': ['Content-Type (у запиті)', 'У якому форматі дані, які надсилає клієнт. Тут це JSON.'],
+'h-ctype-r': ['Content-Type (у відповіді)', 'У якому форматі дані, які повертає сервер. Тут це JSON, як і просив клієнт.'],
+'h-accept': ['Accept', 'У якому форматі клієнт хоче отримати відповідь. Запамʼятайте: Accept — «що я хочу отримати», Content-Type — «що я надсилаю».'],
+'h-auth': ['Authorization', '«Перепустка» клієнта: тип (Bearer) і токен. Через HTTP без захисту цей рядок прочитає будь-хто в мережі.', 'Токен у прикладі вигаданий. Справжні токени не можна нікому показувати.'],
+'h-clen': ['Content-Length', 'Розмір тіла в байтах. Зверніть увагу: в UTF-8 кожна українська літера займає 2 байти, а латинська — 1.'],
+'h-location': ['Location', 'Адреса щойно створеного завдання. Номер 44 вибрав сервер, і клієнт дізнається його саме звідси.'],
+blank: ['Порожній рядок', 'Знак того, що заголовки закінчилися і далі йде тіло.'],
+body: ['Тіло (дані)', 'Самі дані, тут — у форматі JSON. Тіло є не завжди: GET-запит зазвичай його не має, а у відповіді 204 його бути не може.']
+};
+var anatType = 'request', anatSel = 'method';
+function renderAnatomy() {
+var a = ANAT[anatType];
+var b = function (key, html, block) { return '<button type="button" class="tok' + (block ? ' tok-block' : '') + '" data-part="' + key + '" aria-pressed="' + (anatSel === key) + '">' + html + '</button>'; };
+var cls = anatType === 'request' ? ['t-method', 't-target', 't-ver'] : ['t-ver', 't-code', 't-reason'];
+var html = a.start.map(function (p, i) { return b(p[0], span(cls[i], p[1])); }).join(' ') + '\n';
+html += a.headers.map(function (h) { return b(h[0], span('t-hname', h[1]) + span('t-punc', ':') + ' ' + span('t-hval', h[2])); }).join('\n');
+html += '\n' + b('blank', '<span class="t-muted">⏎ (порожній рядок)</span>', true) + '\n';
+html += b('body', a.body.split('\n').map(hlJson).join('\n'), true);
+$('#anatomyCode').innerHTML = html;
+$('#anatomyLabel').textContent = a.label;
+var p = PARTS[anatSel];
+$('#anatomyInfo').innerHTML = '<h4>' + esc(p[0]) + '</h4><p>' + esc(p[1]) + '</p>' + (p[2] ? '<p style="color:var(--muted)">' + esc(p[2]) + '</p>' : '');
+}
+$('#anatomyCode').addEventListener('click', function (e) { var t = e.target.closest('[data-part]'); if (t) { anatSel = t.getAttribute('data-part'); renderAnatomy(); var nb = $('[data-part="' + anatSel + '"]', $('#anatomyCode')); if (nb) nb.focus(); } });
+$$('[data-msg]').forEach(function (btn) {
+btn.addEventListener('click', function () {
+anatType = btn.getAttribute('data-msg');
+anatSel = ANAT[anatType].first;
+$$('[data-msg]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === btn)); });
+renderAnatomy();
+});
+});
+renderAnatomy();
+
+var METHOD_PROPS = {
+GET: [true, true], HEAD: [true, true], POST: [false, false], PUT: [false, true], PATCH: [false, false], DELETE: [false, true], OPTIONS: [true, true]
+};
+var BODY_TPL = {
+POST: '{\n  "title": "Нове завдання",\n  "status": "open"\n}',
+PUT: '{\n  "title": "Прочитати модуль HTTP/HTTPS",\n  "status": "done"\n}',
+PATCH: '{\n  "status": "done"\n}'
+};
+var REASONS = { 200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 404: 'Not Found', 405: 'Method Not Allowed' };
+function seedTasks() {
+return [
+{ id: 41, title: 'Налаштувати локальне середовище', status: 'done' },
+{ id: 42, title: 'Прочитати модуль HTTP/HTTPS', status: 'open' },
+{ id: 43, title: 'Підготувати питання до заняття', status: 'open' }
+];
+}
+var sim = { tasks: seedTasks(), nextId: 44, method: 'GET', history: [], changed: null };
+var simMethods = $('#simMethods');
+Object.keys(METHOD_PROPS).forEach(function (m) {
+var b = document.createElement('button');
+b.type = 'button'; b.textContent = m; b.setAttribute('data-m', m); b.setAttribute('aria-pressed', String(m === sim.method));
+b.addEventListener('click', function () { setSimMethod(m); });
+simMethods.appendChild(b);
+});
+function hasBody(m) { return m === 'POST' || m === 'PUT' || m === 'PATCH'; }
+function setSimMethod(m) {
+sim.method = m;
+$$('button', simMethods).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === m)); });
+var ta = $('#simBody');
+if (hasBody(m)) { ta.disabled = false; ta.value = BODY_TPL[m]; $('#simBodyHint').textContent = m === 'PATCH' ? '— лише те, що змінюємо' : m === 'PUT' ? '— усе завдання повністю' : '— нове завдання'; }
+else { ta.disabled = true; ta.value = ''; $('#simBodyHint').textContent = '— для ' + m + ' дані не потрібні'; }
+var pr = METHOD_PROPS[m];
+$('#simProps').innerHTML = '<span class="badge ' + (pr[0] ? 'yes' : 'no') + '"><svg class="icon" aria-hidden="true"><use href="#i-' + (pr[0] ? 'check' : 'x') + '"/></svg>Safe</span>' +
+'<span class="badge ' + (m === 'PATCH' ? 'maybe' : pr[1] ? 'yes' : 'no') + '"><svg class="icon" aria-hidden="true"><use href="#i-' + (pr[1] ? 'check' : 'x') + '"/></svg>Idempotent' + (m === 'PATCH' ? ': не завжди' : '') + '</span>';
+updateSimReq();
+}
+function simRequestText() {
+var m = sim.method, path = $('#simPath').value;
+var h = [['Host', HOST], ['Accept', 'application/json'], ['Authorization', 'Bearer ' + TOKEN]];
+var body = null;
+if (hasBody(m)) {
+body = $('#simBody').value;
+h.push(['Content-Type', m === 'PATCH' ? 'application/merge-patch+json' : 'application/json']);
+h.push(['Content-Length', String(byteLen(body))]);
+}
+return buildMessage(m + ' ' + path + ' HTTP/1.1', h, body);
+}
+function updateSimReq() { $('#simReq').innerHTML = highlightHttp(simRequestText()); }
+$('#simBody').addEventListener('input', updateSimReq);
+$('#simPath').addEventListener('change', updateSimReq);
+function jres(code, obj, extra) {
+var body = obj === undefined ? null : JSON.stringify(obj, null, 2);
+var h = (extra || []).slice();
+if (body !== null) { h.push(['Content-Type', 'application/json']); h.push(['Content-Length', String(byteLen(body))]); }
+return { code: code, headers: h, body: body };
+}
+function validateTask(o, full) {
+if (!o || typeof o !== 'object' || Array.isArray(o)) return 'Тіло має бути JSON-обʼєктом.';
+var keys = Object.keys(o);
+for (var i = 0; i < keys.length; i++) if (keys[i] !== 'title' && keys[i] !== 'status') return 'Невідоме поле "' + keys[i] + '". Дозволені: title, status.';
+if (full && (typeof o.title !== 'string' || !o.title.trim())) return 'Поле "title" обовʼязкове і має бути непорожнім рядком.';
+if ('title' in o && (typeof o.title !== 'string' || !o.title.trim())) return 'Поле "title" має бути непорожнім рядком.';
+if (full && !('status' in o) && sim.method === 'PUT') return 'PUT передає повне представлення: потрібні і "title", і "status".';
+if ('status' in o && o.status !== 'open' && o.status !== 'done') return 'Поле "status" має бути "open" або "done".';
+if (!full && keys.length === 0) return 'Патч порожній: немає жодної зміни.';
+return null;
+}
+function handle(store, m, path, rawBody) {
+var COLL = '/api/v1/tasks';
+var isColl = path === COLL;
+var id = isColl ? null : Number(path.slice(COLL.length + 1));
+var idx = isColl ? -1 : store.tasks.findIndex(function (t) { return t.id === id; });
+var task = idx >= 0 ? store.tasks[idx] : null;
+var allowColl = 'GET, HEAD, POST, OPTIONS', allowItem = 'GET, HEAD, PUT, PATCH, DELETE, OPTIONS';
+var parsed;
+if (hasBody(m)) {
+try { parsed = JSON.parse(rawBody); } catch (e) { return jres(400, { error: 'Тіло запиту не є коректним JSON.' }); }
+}
+if (isColl) {
+if (m === 'GET' || m === 'HEAD') { var r = jres(200, store.tasks); if (m === 'HEAD') r.body = null; return r; }
+if (m === 'OPTIONS') return { code: 204, headers: [['Allow', allowColl]], body: null };
+if (m === 'POST') {
+var err = validateTask(parsed, true); if (err) return jres(400, { error: err });
+var nt = { id: store.nextId++, title: parsed.title.trim(), status: parsed.status || 'open' };
+store.tasks.push(nt); store.changed = nt.id;
+return jres(201, nt, [['Location', COLL + '/' + nt.id]]);
+}
+return jres(405, { error: 'Метод ' + m + ' не підтримується для колекції.' }, [['Allow', allowColl]]);
+}
+if (m === 'OPTIONS') return { code: 204, headers: [['Allow', allowItem]], body: null };
+if (m === 'POST') return jres(405, { error: 'POST не підтримується для окремого завдання.' }, [['Allow', allowItem]]);
+if (m === 'PUT') {
+var e2 = validateTask(parsed, true); if (e2) return jres(400, { error: e2 });
+var rep = { id: id, title: parsed.title.trim(), status: parsed.status };
+store.changed = id;
+if (task) { store.tasks[idx] = rep; return jres(200, rep); }
+store.tasks.push(rep); store.tasks.sort(function (a, b) { return a.id - b.id; });
+if (id >= store.nextId) store.nextId = id + 1;
+return jres(201, rep, [['Location', path]]);
+}
+if (!task) return jres(404, { error: 'Завдання ' + id + ' не знайдено.' });
+if (m === 'GET' || m === 'HEAD') { var g = jres(200, task); if (m === 'HEAD') g.body = null; return g; }
+if (m === 'PATCH') {
+var e3 = validateTask(parsed, false); if (e3) return jres(400, { error: e3 });
+if ('title' in parsed) task.title = parsed.title.trim();
+if ('status' in parsed) task.status = parsed.status;
+store.changed = id;
+return jres(200, task);
+}
+if (m === 'DELETE') { store.tasks.splice(idx, 1); store.changed = null; return { code: 204, headers: [], body: null }; }
+return jres(405, { error: 'Метод не підтримується.' }, [['Allow', allowItem]]);
+}
+function responseText(r) { return buildMessage('HTTP/1.1 ' + r.code + ' ' + REASONS[r.code], r.headers, r.body); }
+function renderSimState() {
+var tb = $('#simState');
+if (!sim.tasks.length) { tb.innerHTML = '<tr><td colspan="3" style="color:var(--muted)">Завдань немає</td></tr>'; return; }
+tb.innerHTML = sim.tasks.map(function (t) {
+return '<tr' + (sim.changed === t.id ? ' class="changed"' : '') + '><td><code>' + t.id + '</code></td><td>' + esc(t.title) + '</td><td><span class="st ' + t.status + '">' + esc(t.status) + '</span></td></tr>';
+}).join('');
+}
+$('#simSend').addEventListener('click', function () {
+var m = sim.method, path = $('#simPath').value;
+var before = JSON.stringify(sim.tasks);
+sim.changed = null;
+var r = handle(sim, m, path, $('#simBody').value);
+var after = JSON.stringify(sim.tasks);
+updateSimReq();
+var rt = responseText(r);
+$('#simRes').innerHTML = highlightHttp(rt) + (m === 'HEAD' ? '\n\n<span class="t-muted">HEAD: те саме, що GET, але без тіла.</span>' : '');
+var sum = $('#simSummary');
+if (before === after) sum.innerHTML = '<strong>Дані на сервері не змінилися.</strong> ' + (METHOD_PROPS[m][0] ? m + ' лише читає дані (безпечний метод).' : 'Запит не виконано (подивіться код стану) або нові дані такі самі, як були.');
+else sum.innerHTML = '<strong>Дані на сервері змінилися.</strong> ' + (m === 'DELETE' ? 'Завдання видалено.' : m === 'POST' ? 'Створено нове завдання, номер (id) обрав сервер.' : 'Завдання оновлено.');
+sim.history.unshift(m + ' ' + path.replace('/api/v1', '') + ' → ' + r.code);
+sim.history = sim.history.slice(0, 8);
+$('#simHistory').innerHTML = sim.history.map(function (h) { var c = h.slice(-3); return '<li>' + esc(h.slice(0, -3)) + '<span class="code-chip code-' + c[0] + '">' + c + '</span></li>'; }).join('');
+renderSimState();
+});
+$('#simReset').addEventListener('click', function () {
+sim.tasks = seedTasks(); sim.nextId = 44; sim.history = []; sim.changed = null;
+$('#simHistory').innerHTML = '<li>порожньо</li>';
+$('#simRes').innerHTML = '<span class="t-muted">Дані скинуто до початкового стану</span>';
+$('#simSummary').textContent = 'Дані на сервері ще не змінювалися.';
+renderSimState();
+});
+setSimMethod('GET');
+renderSimState();
+
+var IDEM_OPS = [
+{ key: 'post', m: 'POST', path: '/api/v1/tasks', ct: 'application/json', body: '{"title":"Підготувати звіт"}', d: 'створити завдання' },
+{ key: 'put', m: 'PUT', path: '/api/v1/tasks/42', ct: 'application/json', body: '{"title":"Прочитати модуль HTTP/HTTPS","status":"done","comments":[]}', d: 'замінити завдання 42 повністю' },
+{ key: 'merge', m: 'PATCH', path: '/api/v1/tasks/42', ct: 'application/merge-patch+json', body: '{"status":"done"}', d: 'встановити статус «done»' },
+{ key: 'jpatch', m: 'PATCH', path: '/api/v1/tasks/42', ct: 'application/json-patch+json', body: '[{"op":"add","path":"/comments/-","value":"Готово!"}]', d: 'додати ще один коментар' },
+{ key: 'delete', m: 'DELETE', path: '/api/v1/tasks/42', ct: null, body: null, d: 'видалити завдання 42' }
+];
+var IDEM_NOTE = {
+post: ['bad', 'POST не ідемпотентний: кожен повтор створює ще одне завдання. Якщо запит випадково надішлеться двічі, зʼявиться дублікат.'],
+put: ['good', 'PUT ідемпотентний: після першого запиту завдання вже має потрібний вигляд, а повтори просто записують те саме ще раз.'],
+merge: ['good', 'Цей PATCH повторювати не страшно: він встановлює конкретне значення («status: done»). Але так буває не з кожним PATCH.'],
+jpatch: ['bad', 'Цей PATCH щоразу додає ще один коментар, тож повтор змінює дані. Саме тому PATCH загалом не вважається ідемпотентним.'],
+delete: ['good', 'DELETE ідемпотентний: після першого запиту завдання вже немає, і повтори цього не змінюють. Відповіді різні (204, потім 404), але результат той самий.']
+};
+function idemSeed() { return { tasks: [{ id: 41, title: 'Налаштувати локальне середовище', status: 'done', comments: [] }, { id: 42, title: 'Прочитати модуль HTTP/HTTPS', status: 'open', comments: [] }], nextId: 44 }; }
+var idem = { op: IDEM_OPS[0], store: idemSeed(), codes: [], firstState: null };
+var idemOps = $('#idemOps');
+IDEM_OPS.forEach(function (op) {
+var b = document.createElement('button');
+b.type = 'button'; b.setAttribute('data-k', op.key); b.setAttribute('aria-pressed', String(op === idem.op));
+b.innerHTML = '<span class="m">' + op.m + ' ' + esc(op.path) + '</span><span class="d">' + esc(op.d) + '</span>';
+b.addEventListener('click', function () { idem.op = op; resetIdem(); $$('button', idemOps).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+idemOps.appendChild(b);
+});
+function idemApply() {
+var op = idem.op, st = idem.store;
+var idx = st.tasks.findIndex(function (t) { return t.id === 42; });
+if (op.key === 'post') { var t = { id: st.nextId++, title: 'Підготувати звіт', status: 'open', comments: [] }; st.tasks.push(t); return 201; }
+if (op.key === 'put') { var rep = { id: 42, title: 'Прочитати модуль HTTP/HTTPS', status: 'done', comments: [] }; if (idx >= 0) { st.tasks[idx] = rep; return 200; } st.tasks.push(rep); return 201; }
+if (idx < 0) return 404;
+if (op.key === 'merge') { st.tasks[idx].status = 'done'; return 200; }
+if (op.key === 'jpatch') { st.tasks[idx].comments.push('Готово!'); return 200; }
+if (op.key === 'delete') { st.tasks.splice(idx, 1); return 204; }
+return 400;
+}
+function idemStateText() { var t = idem.store.tasks; return t.length ? '[\n' + t.map(function (x) { return '  ' + JSON.stringify(x); }).join(',\n') + '\n]' : '[]'; }
+function renderIdem() {
+var op = idem.op;
+var h = [['Host', HOST]];
+if (op.body) { h.push(['Content-Type', op.ct]); h.push(['Content-Length', String(byteLen(op.body))]); }
+$('#idemReq').innerHTML = highlightHttp(buildMessage(op.m + ' ' + op.path + ' HTTP/1.1', h, op.body));
+$('#idemTimeline').innerHTML = idem.codes.length ? idem.codes.map(function (c, i) { return '<span class="t">#' + (i + 1) + ' <span class="code-chip code-' + String(c)[0] + '">' + c + '</span></span>'; }).join('') : '<span style="color:var(--muted);font-size:.9rem">Ще не надіслано</span>';
+$('#idemState').innerHTML = idemStateText().split('\n').map(hlJson).join('\n');
+var v = $('#idemVerdict');
+if (idem.codes.length < 2) { v.className = 'verdict'; v.textContent = idem.codes.length ? 'Надішліть той самий запит ще раз і порівняйте дані.' : 'Надішліть запит щонайменше двічі.'; return; }
+var same = JSON.stringify(idem.store.tasks) === idem.firstState;
+var note = IDEM_NOTE[op.key];
+v.className = 'verdict ' + (same ? 'good' : 'bad');
+v.innerHTML = '<strong>' + (same ? 'Після ' + idem.codes.length + ' запитів дані такі самі, як після першого. Повторювати не страшно.' : 'Дані змінюються з кожним повтором!') + '</strong><br>' + esc(note[1]);
+}
+function resetIdem() { idem.store = idemSeed(); idem.codes = []; idem.firstState = null; $('#idemSend').textContent = 'Надіслати запит'; renderIdem(); }
+$('#idemSend').addEventListener('click', function () {
+idem.codes.push(idemApply());
+if (idem.codes.length === 1) idem.firstState = JSON.stringify(idem.store.tasks);
+$('#idemSend').textContent = 'Надіслати ще раз';
+renderIdem();
+});
+$('#idemReset').addEventListener('click', resetIdem);
+resetIdem();
+
+var STATUS = [
+{ c: 200, r: 'OK', d: '«Усе добре». Запит виконано, у тілі відповіді — результат.', req: ['GET /api/v1/tasks/42 HTTP/1.1', [['Host', HOST], ['Authorization', 'Bearer ' + TOKEN]]], res: [[['Content-Type', 'application/json']], { id: 42, title: 'Прочитати модуль HTTP/HTTPS', status: 'open' }], tip: 'Типова відповідь на успішний GET.' },
+{ c: 201, r: 'Created', d: '«Створено». Зʼявився новий ресурс, і його адресу сервер повідомляє в заголовку Location.', req: ['POST /api/v1/tasks HTTP/1.1', [['Host', HOST], ['Authorization', 'Bearer ' + TOKEN], ['Content-Type', 'application/json']], { title: 'Підготувати звіт' }], res: [[['Location', '/api/v1/tasks/44'], ['Content-Type', 'application/json']], { id: 44, title: 'Підготувати звіт', status: 'open' }], tip: 'Типова відповідь на POST, який щось створив.' },
+{ c: 204, r: 'No Content', d: '«Зроблено, але показувати нічого». Тіла у відповіді немає і бути не може.', req: ['DELETE /api/v1/tasks/42 HTTP/1.1', [['Host', HOST], ['Authorization', 'Bearer ' + TOKEN]]], res: [[], null], tip: 'Часто повертається після видалення.' },
+{ c: 400, r: 'Bad Request', d: '«Не розумію ваш запит». Наприклад, у JSON бракує закривної дужки.', req: ['POST /api/v1/tasks HTTP/1.1', [['Host', HOST], ['Authorization', 'Bearer ' + TOKEN], ['Content-Type', 'application/json']], '{"title": "Звіт",'], res: [[['Content-Type', 'application/json']], { error: 'Тіло запиту не є коректним JSON.' }], tip: 'Помилка на боці клієнта: треба виправити запит.' },
+{ c: 401, r: 'Unauthorized', d: '«Хто ви?» Немає «перепустки» (токена), або вона недійсна. Сервер підказує в заголовку WWW-Authenticate, як увійти.', req: ['GET /api/v1/tasks HTTP/1.1', [['Host', HOST]]], res: [[['WWW-Authenticate', 'Bearer realm="tasks"'], ['Content-Type', 'application/json']], { error: 'Потрібно увійти.' }], tip: 'У запиті немає заголовка Authorization.' },
+{ c: 403, r: 'Forbidden', d: '«Вам не можна». Студент A увійшов, але намагається видалити завдання студента B.', req: ['DELETE /api/v1/tasks/43 HTTP/1.1', [['Host', HOST], ['Authorization', 'Bearer ' + TOKEN]]], res: [[['Content-Type', 'application/json']], { error: 'Недостатньо прав для видалення цього завдання.' }], tip: 'Сервер знає, хто ви, але прав на цю дію у вас немає.' },
+{ c: 404, r: 'Not Found', d: '«Не знайдено». Завдання з номером 99 немає.', req: ['GET /api/v1/tasks/99 HTTP/1.1', [['Host', HOST], ['Authorization', 'Bearer ' + TOKEN]]], res: [[['Content-Type', 'application/json']], { error: 'Завдання 99 не знайдено.' }], tip: 'Іноді сервер навмисно відповідає 404 замість 403, щоб не підказувати, що такий ресурс існує.' },
+{ c: 405, r: 'Method Not Allowed', d: '«Так із цим ресурсом не можна». Видалити весь список завдань одним запитом не дозволено.', req: ['DELETE /api/v1/tasks HTTP/1.1', [['Host', HOST], ['Authorization', 'Bearer ' + TOKEN]]], res: [[['Allow', 'GET, HEAD, POST, OPTIONS'], ['Content-Type', 'application/json']], { error: 'DELETE не підтримується для списку завдань.' }], tip: 'У заголовку Allow сервер перелічує методи, які можна використати.' },
+{ c: 500, r: 'Internal Server Error', d: '«Щось зламалося в нас». Помилка в коді чи налаштуваннях сервера, а не у вашому запиті.', req: ['GET /api/v1/tasks HTTP/1.1', [['Host', HOST], ['Authorization', 'Bearer ' + TOKEN]]], res: [[['Content-Type', 'application/json']], { error: 'Внутрішня помилка сервера. Спробуйте пізніше.' }], tip: 'Сервер не повинен показувати користувачу технічні подробиці помилки: вони можуть допомогти зловмиснику.' }
+];
+var statusPick = $('#statusPick'), statusSel = 0;
+STATUS.forEach(function (s, i) {
+var b = document.createElement('button');
+b.type = 'button'; b.className = 'code-' + String(s.c)[0];
+b.textContent = s.c; b.setAttribute('aria-pressed', String(i === statusSel));
+b.setAttribute('aria-label', s.c + ' ' + s.r);
+b.addEventListener('click', function () { statusSel = i; renderStatus(); });
+statusPick.appendChild(b);
+});
+function renderStatus() {
+var s = STATUS[statusSel];
+$$('button', statusPick).forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === statusSel)); });
+var reqBodyS = s.req[2] === undefined ? null : (typeof s.req[2] === 'string' ? s.req[2] : JSON.stringify(s.req[2]));
+var rh = s.req[1].slice();
+if (reqBodyS !== null) rh.push(['Content-Length', String(byteLen(reqBodyS))]);
+var resBodyS = s.res[1] === null ? null : JSON.stringify(s.res[1], null, 2);
+var sh = s.res[0].slice();
+if (resBodyS !== null) sh.push(['Content-Length', String(byteLen(resBodyS))]);
+$('#statusDetail').innerHTML =
+'<div class="desc"><h4><span class="code-chip code-' + String(s.c)[0] + '">' + s.c + '</span> ' + esc(s.r) + '</h4><p style="margin:0 0 .4em">' + esc(s.d) + '</p><p style="margin:0;color:var(--muted);font-size:.92rem">' + esc(s.tip) + '</p></div>' +
+'<div><p class="code-label">Запит</p><pre class="code">' + highlightHttp(buildMessage(s.req[0], rh, reqBodyS)) + '</pre></div>' +
+'<div><p class="code-label">Відповідь</p><pre class="code">' + highlightHttp(buildMessage('HTTP/1.1 ' + s.c + ' ' + s.r, sh, resBodyS)) + '</pre></div>';
+}
+renderStatus();
+
+var QUIZ = [
+{ q: 'Студент відкриває адресу https://tasks.example.com/api/v1/tasks?status=open#help. Яку частину сервер НЕ отримає?', o: ['status=open', '#help', 'tasks.example.com', '/api/v1/tasks'], a: 1, e: 'Фрагмент (#…) використовує лише браузер, щоб знайти місце на сторінці. Шлях і параметри надсилаються серверу, а імʼя сайту — в заголовку Host.', s: 'url', st: 'З чого складається адреса' },
+{ q: 'Адреса сайту починається з https://, і браузер не показує попереджень. Що це гарантує?', o: ['Сайт чесний і безпечний для покупок', 'Дані між вами і сайтом ніхто не прочитає і непомітно не змінить, а сайт справжній', 'У коді сайту немає вразливостей', 'Ніхто не дізнається, що ви відвідували цей сайт'], a: 1, e: 'HTTPS захищає дані «в дорозі» і перевіряє справжність сайту. Він не гарантує чесності власника, не прибирає вразливостей і не приховує сам факт відвідування.', s: 'http-https', st: 'HTTP та HTTPS' },
+{ q: 'Ви в кафе через публічний Wi-Fi входите на сайт, адреса якого починається з http:// (без «s»). Чим це небезпечно?', o: ['Нічим, якщо пароль складний', 'Пароль і дані можуть прочитати інші в цій мережі', 'Сайт завантажиться повільніше', 'Сервер не зможе відповісти'], a: 1, e: 'HTTP передає все відкритим текстом. Будь-хто в тій самій мережі може побачити пароль, хоч би яким складним він був.', s: 'http-https', st: 'HTTP та HTTPS' },
+{ q: 'Потрібно змінити лише статус завдання 42 на «done». Який метод підходить найкраще?', o: ['GET', 'PATCH', 'POST до /api/v1/tasks', 'DELETE'], a: 1, e: 'PATCH призначений для часткової зміни. PUT замінює ресурс повністю, POST до списку створює нове завдання.', s: 'methods', st: 'POST, PUT чи PATCH' },
+{ q: 'Через повільний інтернет студент двічі натиснув кнопку «Створити завдання» (POST). Що може статися?', o: ['Нічого: повторні запити сервер ігнорує', 'Можуть зʼявитися два однакові завдання', 'Сервер поверне 405', 'Завдання видалиться'], a: 1, e: 'POST не ідемпотентний: кожен запит може створити новий ресурс. Тому повтор POST може дати дублікат.', s: 'methods', st: 'Ідемпотентність' },
+{ q: 'Перший DELETE /api/v1/tasks/42 повернув 204, а другий — 404. Чи означає це, що DELETE не ідемпотентний?', o: ['Так, бо відповіді різні', 'Ні: після обох запитів результат однаковий — завдання немає', 'Так, бо другий запит відновив завдання', 'Ні, бо DELETE — безпечний метод'], a: 1, e: 'Ідемпотентність стосується результату на сервері, а не однаковості відповідей. DELETE також не є безпечним (safe), бо змінює дані.', s: 'methods', st: 'Ідемпотентність' },
+{ q: 'GET — «безпечний» метод. Що це означає?', o: ['Через GET неможливо отримати чужі дані', 'GET лише читає дані й не просить сервер їх змінювати', 'GET-запити завжди шифруються', 'GET не потребує перевірки прав'], a: 1, e: '«Безпечний» (safe) означає лише «тільки читає». Якщо сайт не перевіряє права, через GET можна прочитати чужі дані, і це вразливість.', s: 'methods', st: 'Три поширені помилки' },
+{ q: 'Студент не увійшов у систему (запит без токена) і намагається відкрити список завдань. Який код поверне сервер?', o: ['200', '401', '403', '500'], a: 1, e: '401 означає «Хто ви?»: немає «перепустки». 403 повертають, коли сервер зрозумів запит, але відмовляє, наприклад через брак прав.', s: 'status', st: '401 чи 403' },
+{ q: 'Клієнт надсилає дані у форматі JSON. Який заголовок про це повідомляє?', o: ['Accept', 'Content-Type', 'Host', 'Authorization'], a: 1, e: 'Content-Type — «у якому форматі те, що я надсилаю». Accept — «у якому форматі я хочу отримати відповідь».', s: 'messages', st: 'Запит і відповідь' },
+{ q: 'Що однакове в HTTP/1.1, HTTP/2 і HTTP/3?', o: ['Спосіб передавання даних мережею', 'Методи, коди стану й заголовки', 'Усі вони працюють лише через TCP', 'Нічого: це різні протоколи'], a: 1, e: 'Версії відрізняються способом доставки, а «мова» (методи, коди стану, заголовки) однакова.', s: 'versions', st: 'Версії HTTP' }
+];
+function shuffled(n) {
+var a = [];
+for (var i = 0; i < n; i++) a.push(i);
+for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[r]; a[r] = t; }
+return a;
+}
+function newQuiz() { return { i: 0, answers: [], orders: QUIZ.map(function (q) { return shuffled(q.o.length); }) }; }
+var quiz = newQuiz();
+var quizBox = $('#quizBox');
+var LET = ['A', 'B', 'C', 'D'];
+function renderQuestion() {
+var q = QUIZ[quiz.i];
+var answered = quiz.answers[quiz.i] !== undefined;
+var html = '<div class="quiz-top"><span>Запитання ' + (quiz.i + 1) + ' з ' + QUIZ.length + '</span><span>Правильних: ' + quiz.answers.filter(function (x, k) { return x === QUIZ[k].a; }).length + '</span></div>';
+html += '<div class="quiz-bar" aria-hidden="true"><span style="width:' + (quiz.i / QUIZ.length * 100) + '%"></span></div>';
+html += '<fieldset><legend id="qLegend" tabindex="-1">' + esc(q.q) + '</legend><div class="opts">';
+quiz.orders[quiz.i].forEach(function (k, pos) {
+var cls = '';
+if (answered) { if (k === q.a) cls = ' correct'; else if (k === quiz.answers[quiz.i]) cls = ' wrong'; }
+html += '<button type="button" class="opt' + cls + '" data-k="' + k + '"' + (answered ? ' disabled' : '') + '><span class="letter" aria-hidden="true">' + LET[pos] + '</span><span>' + esc(q.o[k]) + '</span></button>';
+});
+html += '</div></fieldset><div id="qFeedback" aria-live="polite"></div><div class="quiz-actions" id="qActions"></div>';
+quizBox.innerHTML = html;
+if (answered) showFeedback();
+}
+function showFeedback() {
+var q = QUIZ[quiz.i], ok = quiz.answers[quiz.i] === q.a;
+$('#qFeedback').innerHTML = '<div class="feedback ' + (ok ? 'good' : 'bad') + '"><strong>' + (ok ? 'Правильно.' : 'Неправильно. Правильна відповідь: ' + LET[quiz.orders[quiz.i].indexOf(q.a)] + '.') + '</strong>' + esc(q.e) + ' <a href="#' + q.s + '">Повторити розділ «' + esc(q.st) + '»</a></div>';
+var last = quiz.i === QUIZ.length - 1;
+$('#qActions').innerHTML = '<button type="button" class="btn btn-primary" id="qNext">' + (last ? 'Переглянути результат' : 'Наступне запитання') + '</button>';
+$('#qNext').addEventListener('click', function () {
+if (last) renderResult(); else { quiz.i++; renderQuestion(); $('#qLegend').focus(); }
+});
+}
+quizBox.addEventListener('click', function (e) {
+var b = e.target.closest('.opt');
+if (!b || b.disabled) return;
+quiz.answers[quiz.i] = Number(b.getAttribute('data-k'));
+renderQuestion();
+var nb = $('#qNext'); if (nb) nb.focus();
+});
+function renderResult() {
+var correct = 0, review = {};
+QUIZ.forEach(function (q, k) { if (quiz.answers[k] === q.a) correct++; else review[q.s + '|' + q.st] = true; });
+var pct = Math.round(correct / QUIZ.length * 100);
+var msg = pct >= 90 ? 'Чудово! Ви готові до практичного заняття.' : pct >= 70 ? 'Добрий результат. Перегляньте теми з помилками, і все буде відмінно.' : 'Варто ще раз прочитати розділи нижче і пройти самоперевірку знову. У вас вийде!';
+var html = '<div class="quiz-top"><span>Результат</span><span>Відповіді не зберігаються</span></div><div class="quiz-bar" aria-hidden="true"><span style="width:100%"></span></div>';
+html += '<h3 id="qResult" tabindex="-1" style="margin-top:0">Ваш результат</h3><p class="score">' + correct + ' / ' + QUIZ.length + '</p><p>' + esc(msg) + '</p>';
+var keys = Object.keys(review);
+if (keys.length) {
+html += '<p><strong>Що варто повторити:</strong></p><ul class="review-list">' + keys.map(function (k) { var p = k.split('|'); return '<li><a href="#' + p[0] + '">' + esc(p[1]) + '</a></li>'; }).join('') + '</ul>';
+} else html += '<p>Помилок немає. Далі на вас чекає практика: надсилатимемо справжні запити за допомогою curl.</p>';
+html += '<div class="quiz-actions"><button type="button" class="btn btn-primary" id="qRetry">Пройти ще раз</button></div>';
+quizBox.innerHTML = html;
+$('#qResult').focus();
+$('#qRetry').addEventListener('click', function () { quiz = newQuiz(); renderQuestion(); $('#qLegend').focus(); });
+}
+renderQuestion();
+})();
+</script>
+</body>
+</html>
